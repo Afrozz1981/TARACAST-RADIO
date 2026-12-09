@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaraCast V11 - Emisora IA para Negocios</title>
+  <title>TaraCast V12 - Emisora IA para Negocios</title>
   <meta name="theme-color" content="#070a13" />
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.openai.com https://api.elevenlabs.io https://api.jamendo.com https://accounts.spotify.com https://api.spotify.com https://open.spotify.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://get.geojs.io https://www.youtube.com" />
   <script>
     if (/^https?:$/.test(location.protocol)) {
       (function () {
@@ -13,7 +14,7 @@
           for (var k in attrs) e.setAttribute(k, attrs[k]);
           document.head.appendChild(e);
         };
-        add('link', { rel: 'manifest', href: 'manifest.json' });
+        add('link', { rel: 'manifest', href: 'manifest.webmanifest' });
         add('link', { rel: 'icon', href: 'icon.svg', type: 'image/svg+xml' });
         add('link', { rel: 'apple-touch-icon', href: 'icon-192.png' });
         add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
@@ -156,7 +157,8 @@
       border-radius: 20px; padding: 20px; box-shadow: var(--shadow); text-align: center;
     }
     .pin-card h3 { margin: 0 0 6px; font-size: 1.1rem; }
-    .pin-card input { text-align: center; font-size: 1.4rem; letter-spacing: 8px; font-weight: 800; margin: 12px 0; }
+    .pin-card input { text-align: center; font-size: 1.2rem; font-weight: 800; margin: 12px 0; }
+    .pin-card select { margin-top: 10px; text-align: center; font-weight: 800; }
     .pin-actions { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
 
     /* ---------- Tarjetas ---------- */
@@ -419,6 +421,8 @@
     .jam-credit { margin: 10px 0 0; font-size: .72rem; color: var(--muted); line-height: 1.4; }
     .jam-credit a { color: var(--amarillo); }
     .sp-redirect { display: block; margin-top: 4px; padding: 6px 8px; border-radius: 8px; background: rgba(127,137,170,.14); font-size: .74rem; word-break: break-all; user-select: all; }
+    .sp-embed { margin: 10px 0; border-radius: 14px; overflow: hidden; }
+    .sp-embed iframe { border: 0; width: 100%; }
     .sp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
     .track .nc { margin-left: auto; font-size: .64rem; padding: 2px 6px; border-radius: 6px; background: rgba(251,113,133,.16); color: var(--bad); white-space: nowrap; }
 
@@ -489,11 +493,20 @@
     .pl-item img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #1b2236; flex: none; }
     .pl-item .pl-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
     .pl-item .pl-c { color: var(--muted); font-size: .74rem; flex: none; }
+    body[data-role="admin"] .tab[data-tab="panel-gen"], body[data-role="admin"] .tab[data-tab="panel-loc"], body[data-role="admin"] .tab[data-tab="panel-ads"] { display: none; }
+    body:not([data-role="root"]) .root-only { display: none !important; }
+    .secret-wrap { position: relative; display: block; min-width: 0; }
+    .secret-wrap input { padding-right: 44px; }
+    .secret-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 30px; border: none; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; }
+    .secret-eye:hover { color: var(--amarillo); }
+    body:not([data-role="root"]) .secret-eye { display: none; }
+    .role-chip { font-size: .7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--amarillo) 18%, transparent); color: var(--amarillo); margin-left: 6px; }
     .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); z-index: 150; padding: 12px 20px; border-radius: 999px; font-weight: 800; font-size: .88rem;
       background: linear-gradient(135deg, var(--amarillo), color-mix(in srgb, var(--amarillo) 55%, var(--azul))); color: var(--on1); box-shadow: 0 14px 40px rgba(0,0,0,.45);
       opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
+  <link rel="manifest" href="manifest.json" />
 </head>
 <body>
   <div class="app">
@@ -646,6 +659,11 @@
           <button type="button" class="mini-btn" id="spConnectBtn">Conectar</button>
           <button type="button" class="mini-btn" id="spLogoutBtn" hidden>Desconectar</button>
           <button type="button" class="mini-btn" id="spMyBtn" disabled>📚 Mis Playlists</button>
+          <select id="spEngine" aria-label="Lector de Spotify" style="width:auto;min-height:40px;padding:6px 10px">
+            <option value="auto">Lector: automático</option>
+            <option value="connect">Lector: app de Spotify (Premium)</option>
+            <option value="embed">Lector: integrado (sin iniciar sesión)</option>
+          </select>
           <label class="switch"><input type="checkbox" id="spShuffle" checked /> 🔀 Aleatorio</label>
         </div>
         <div class="tiny" id="spState" style="margin:6px 0 10px">No conectado</div>
@@ -654,6 +672,7 @@
           <button type="button" class="mini-btn" id="spLoadBtn">Cargar</button>
         </div>
         <div class="sp-lists" id="spLists" hidden></div>
+        <div id="spEmbedWrap" class="sp-embed" hidden><div id="spEmbedHost"></div><p class="tiny" style="margin:6px 0 0">Lector integrado de Spotify: suena la lista completa con sus propios controles. Para oír canciones enteras (no 30 s) inicia sesión en Spotify en este mismo navegador.</p></div>
         <div class="jam-meta"><span class="tiny" id="spInfo">Ej.: spotify:album:… · spotify:playlist:… · spotify:track:… (puedes pegar varias separadas por espacio).</span></div>
       </div>
 
@@ -689,10 +708,18 @@
             <textarea id="businessBio" rows="3" placeholder="Ej: Somos una cafetería de especialidad fundada en 2018 en el barrio de Gràcia. Tostamos nuestro propio café, hacemos repostería artesanal cada mañana y nos encanta recibir a los vecinos con buena música y trato cercano."></textarea>
             <span class="tiny">No es publicidad ni ofertas: el locutor IA toma este texto como referencia para hablar con naturalidad sobre tu negocio, su historia, su ambiente o curiosidades del local.</span>
           </div>
-          <div>
-            <label for="kioskPin">🔒 PIN del Modo Cabina (4 a 6 dígitos)</label>
-            <input type="password" id="kioskPin" maxlength="8" inputmode="numeric" placeholder="Ej: 1234" autocomplete="off" />
-            <span class="tiny">Protege las pestañas de configuración y claves cuando el reproductor queda en el mostrador del local.</span>
+          <div class="full root-only" id="accessBox">
+            <label>🔐 Perfiles de acceso</label>
+            <p class="tiny" style="margin:0 0 8px"><strong>Root</strong>: todos los módulos · <strong>Admin</strong>: solo Biblioteca y Horario · <strong>Modo cabina</strong>: solo el reproductor (sin contraseña). Las contraseñas se guardan cifradas (no se pueden leer, solo comprobar).</p>
+            <div class="row" style="flex-wrap:wrap">
+              <input type="password" id="pwRoot" placeholder="Contraseña de Root (mín. 6 caracteres)" autocomplete="new-password" spellcheck="false" style="flex:1;min-width:210px" />
+              <input type="password" id="pwAdmin" placeholder="Contraseña de Admin (opcional)" autocomplete="new-password" spellcheck="false" style="flex:1;min-width:210px" />
+            </div>
+            <div class="row" style="margin-top:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="mini-btn" id="saveAccess">Guardar contraseñas</button>
+              <button type="button" class="mini-btn" id="clearAdmin">Quitar acceso Admin</button>
+              <span class="tiny" id="accessMsg"></span>
+            </div>
           </div>
           <div>
             <label for="citySelect">📍 Ciudad para el clima</label>
@@ -700,7 +727,7 @@
           </div>
           <div class="full">
             <label for="apiKey">🔑 API Key de Google Gemini (gratis en aistudio.google.com/apikey) — da la voz humana y los guiones únicos</label>
-            <input type="password" id="apiKey" placeholder="Pega aquí tu AIzaSy..." autocomplete="off" />
+            <input type="password" id="apiKey" placeholder="Pega aquí tu AIzaSy..." autocomplete="new-password" spellcheck="false" />
             <span class="tiny">Se guarda solo en este navegador. Sin clave, los locutores usan la voz del dispositivo y guiones prediseñados.</span>
           </div>
           <div class="full">
@@ -744,22 +771,22 @@
               </div>
               <div class="api-row" data-api="groq">
                 <label class="switch"><input type="checkbox" class="api-use" data-api="groq" checked /> Groq</label>
-                <input type="password" id="groqKey" placeholder="API key de Groq (gsk_...)" autocomplete="off" />
+                <input type="password" id="groqKey" placeholder="API key de Groq (gsk_...)" autocomplete="new-password" spellcheck="false" />
                 <input type="text" id="groqModel" placeholder="llama-3.3-70b-versatile" />
               </div>
               <div class="api-row" data-api="openrouter">
                 <label class="switch"><input type="checkbox" class="api-use" data-api="openrouter" checked /> OpenRouter</label>
-                <input type="password" id="openrouterKey" placeholder="API key de OpenRouter (sk-or-...)" autocomplete="off" />
+                <input type="password" id="openrouterKey" placeholder="API key de OpenRouter (sk-or-...)" autocomplete="new-password" spellcheck="false" />
                 <input type="text" id="openrouterModel" placeholder="meta-llama/llama-3.3-70b-instruct" />
               </div>
               <div class="api-row" data-api="openai">
                 <label class="switch"><input type="checkbox" class="api-use" data-api="openai" checked /> OpenAI</label>
-                <input type="password" id="openaiKey" placeholder="API key de OpenAI (sk-...)" autocomplete="off" />
+                <input type="password" id="openaiKey" placeholder="API key de OpenAI (sk-...)" autocomplete="new-password" spellcheck="false" />
                 <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
               </div>
               <div class="api-row" data-api="elevenlabs">
                 <label class="switch"><input type="checkbox" class="api-use" data-api="elevenlabs" checked /> ElevenLabs</label>
-                <input type="password" id="elevenKey" placeholder="API key de ElevenLabs" autocomplete="off" />
+                <input type="password" id="elevenKey" placeholder="API key de ElevenLabs" autocomplete="new-password" spellcheck="false" />
                 <input type="text" id="elevenModel" placeholder="eleven_multilingual_v2" />
               </div>
               <div class="api-row" data-api="edge">
@@ -769,12 +796,12 @@
               </div>
               <div class="api-row" id="jamendoRow">
                 <label class="switch"><input type="checkbox" id="jamendoUse" checked /> Jamendo</label>
-                <input type="password" id="jamendoKey" placeholder="Client ID de Jamendo (devportal.jamendo.com)" autocomplete="off" />
+                <input type="password" id="jamendoKey" placeholder="Client ID de Jamendo (devportal.jamendo.com)" autocomplete="new-password" spellcheck="false" />
                 <span class="row" style="align-items:center;gap:8px"><button type="button" class="mini-btn" id="jamendoTest" style="padding:8px 12px;min-height:36px">Probar</button><span class="api-role" id="jamendoTestMsg">Música online</span></span>
               </div>
               <div class="api-row" id="spotifyRow">
                 <label class="switch"><input type="checkbox" id="spotifyUse" checked /> Spotify</label>
-                <input type="text" id="spId" placeholder="Client ID de Spotify (developer.spotify.com/dashboard)" autocomplete="off" />
+                <input type="password" id="spId" placeholder="Client ID de Spotify (developer.spotify.com/dashboard)" autocomplete="off" spellcheck="false" />
                 <span class="api-role">Música online · solo PC</span>
                 <span class="tiny" style="grid-column:1/-1">Registra este <strong>Redirect URI</strong> en tu app de Spotify (debe ser https o http://127.0.0.1):
                   <code class="sp-redirect" id="spRedirect">…</code>
@@ -892,9 +919,10 @@
 
   <div class="pin-modal" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="pin-card">
-      <h3 id="pinModalTitle">🔐 Desbloquear Modo Cabina</h3>
-      <p class="tiny" id="pinModalDesc">Introduce el PIN del encargado para acceder a los ajustes de la emisora.</p>
-      <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="••••" autocomplete="off" />
+      <h3 id="pinModalTitle">🔐 Iniciar sesión</h3>
+      <p class="tiny" id="pinModalDesc">Elige tu perfil e introduce la contraseña.</p>
+      <select id="roleSel" aria-label="Perfil"><option value="root">👑 Root</option><option value="admin">🛡️ Admin</option></select>
+      <input type="password" id="pinInput" maxlength="64" placeholder="Contraseña" autocomplete="current-password" style="letter-spacing:2px" />
       <div class="tiny" id="pinError" style="color:var(--bad);min-height:1.2em"></div>
       <div class="pin-actions">
         <button type="button" class="mini-btn" id="pinCancelBtn">Cancelar</button>
@@ -903,7 +931,7 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
     'use strict';
 
     // ====================== LOCUTORES ======================
@@ -1061,9 +1089,63 @@
 
     // ====================== UTILIDADES ======================
     const $ = (id) => document.getElementById(id);
+    // ====================== BÓVEDA: CLAVES CIFRADAS EN ESTE DISPOSITIVO ======================
+    // Las claves y tokens se guardan cifrados (AES-GCM) con una llave que el navegador no deja exportar.
+    // Quien copie el almacenamiento del navegador solo verá texto cifrado.
+    const SECRET_RE = /^(tc_key(_[a-z]+)?|tucachapa_gemini_key|tc_sp_id|tc_sp_tok)$/;
+    const vault = { mem: {}, key: null, seq: {} };
+    const toB64 = (u8) => { let o = ''; for (let i = 0; i < u8.length; i += 0x8000) o += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(o); };
+    const fromB64 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+    async function vaultKey() {
+      if (!(window.crypto && crypto.subtle && window.indexedDB)) return null;
+      const db = await new Promise((res, rej) => { const r = indexedDB.open('tc_vault', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      let key = await new Promise((res) => { const q = db.transaction('k').objectStore('k').get('main'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+      if (!key) {
+        key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        await new Promise((res) => { const t = db.transaction('k', 'readwrite'); t.objectStore('k').put(key, 'main'); t.oncomplete = res; t.onerror = res; });
+      }
+      return key;
+    }
+    async function vEnc(text) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, vault.key, new TextEncoder().encode(text)));
+      const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+      return 'enc1:' + toB64(out);
+    }
+    async function vDec(blob) {
+      const raw = fromB64(blob.slice(5));
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, vault.key, raw.slice(12)));
+    }
+    function vaultPersist(k) {
+      const v = vault.mem[k], n = (vault.seq[k] = (vault.seq[k] || 0) + 1);
+      try {
+        if (v === undefined || v === '' || v === 'null') { localStorage.removeItem(k); return; }
+        if (!vault.key) { localStorage.setItem(k, v); return; }
+        vEnc(v).then((e) => { if (vault.seq[k] === n) localStorage.setItem(k, e); }).catch(() => {});
+      } catch (e) {}
+    }
+    async function vaultInit() {
+      try { vault.key = await vaultKey(); } catch (e) { vault.key = null; }
+      let keys = [];
+      try { keys = Object.keys(localStorage).filter((k) => SECRET_RE.test(k)); } catch (e) {}
+      for (const k of keys) {
+        let v = localStorage.getItem(k);
+        if (v && v.startsWith('enc1:')) { try { v = vault.key ? await vDec(v) : ''; } catch (e) { v = ''; } vault.mem[k] = v; }
+        else { vault.mem[k] = v; vaultPersist(k); }   // clave antigua en texto plano: se cifra ahora
+      }
+      try { ['tc_sp_ver', 'tc_sp_state'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    }
+    await vaultInit();
+
     const LS = {
-      get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      get(k, d) {
+        if (SECRET_RE.test(k)) return (k in vault.mem && vault.mem[k] !== undefined) ? vault.mem[k] : d;
+        try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; }
+      },
+      set(k, v) {
+        if (SECRET_RE.test(k)) { vault.mem[k] = String(v); vaultPersist(k); return; }
+        try { localStorage.setItem(k, v); } catch (e) {}
+      }
     };
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1095,7 +1177,7 @@
     }
 
     const el = {
-      stationName: $('stationName'), businessBio: $('businessBio'), kioskPin: $('kioskPin'), kioskBtn: $('kioskBtn'),
+      stationName: $('stationName'), businessBio: $('businessBio'), kioskBtn: $('kioskBtn'),
       kioskUnlockBtn: $('kioskUnlockBtn'), pinModal: $('pinModal'), pinInput: $('pinInput'), pinError: $('pinError'),
       pinConfirmBtn: $('pinConfirmBtn'), pinCancelBtn: $('pinCancelBtn'),
       apiKey: $('apiKey'), citySelect: $('citySelect'), cityQuery: $('cityQuery'), cityBtn: $('cityBtn'), geoBtn: $('geoBtn'),
@@ -1115,61 +1197,106 @@
     function clearError() { el.error.textContent = ''; el.error.style.display = 'none'; }
     function setStatus(t) { el.status.textContent = t; }
 
-    // ====================== MODO CABINA CON PIN ======================
-    let kioskLocked = LS.get('tc_kiosk_locked', '0') === '1';
-    function getKioskPin() { return (el.kioskPin && el.kioskPin.value.trim()) || LS.get('tc_kiosk_pin', ''); }
-    function applyKioskState() {
-      document.body.classList.toggle('kiosk-locked', kioskLocked);
-      el.kioskBtn.textContent = kioskLocked ? '🔒' : '🔓';
-      el.kioskBtn.classList.toggle('locked', kioskLocked);
-      el.kioskBtn.title = kioskLocked ? 'Modo Cabina activo (pulsa para desbloquear)' : 'Bloquear configuración (Modo Cabina)';
+    // ====================== PERFILES DE ACCESO: ROOT · ADMIN · MODO CABINA ======================
+    // Root = todo · Admin = Biblioteca y Horario · Cabina = solo el reproductor.
+    // Las contraseñas se guardan como huella (PBKDF2), nunca en claro.
+    const roleSel = $('roleSel');
+    function authData() { try { return JSON.parse(LS.get('tc_auth', 'null')) || {}; } catch (e) { return {}; } }
+    async function hashPw(pw, saltB64) {
+      const salt = saltB64 ? fromB64(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+      let h;
+      if (window.crypto && crypto.subtle) {
+        const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+        h = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, k, 256));
+      } else {
+        let x = 5381; const t = toB64(salt) + pw; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; h = new TextEncoder().encode(String(x));
+      }
+      return { s: toB64(salt), h: toB64(h) };
+    }
+    async function checkPw(which, pw) {
+      const rec = authData()[which]; if (!rec) return false;
+      const t = await hashPw(pw, rec.s);
+      return t.h === rec.h;
+    }
+    const rolesOn = () => !!authData().root;
+    let role = 'root';
+    function bootRole() {
+      if (!rolesOn()) { role = 'root'; return; }
+      const r = sessionStorage.getItem('tc_role');
+      role = (r === 'root' || r === 'admin') ? r : 'cabina';
+    }
+    let idleTimer = null;
+    function armIdle() {
+      clearTimeout(idleTimer);
+      if (role === 'cabina' || !rolesOn()) return;
+      idleTimer = setTimeout(() => { setRole('cabina'); setStatus('🔒 Sesión cerrada por inactividad (Modo cabina).'); }, 15 * 60 * 1000);
+    }
+    ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { if (role !== 'cabina') armIdle(); }, { passive: true }));
+    function applyRole() {
+      document.body.dataset.role = role;
+      document.body.classList.toggle('kiosk-locked', role === 'cabina');
+      el.kioskBtn.textContent = role === 'cabina' ? '🔒' : (role === 'admin' ? '🛡️' : (rolesOn() ? '👑' : '🔓'));
+      el.kioskBtn.classList.toggle('locked', role === 'cabina');
+      el.kioskBtn.title = role === 'cabina' ? 'Modo cabina (pulsa para iniciar sesión)'
+        : (rolesOn() ? `Sesión: ${role === 'root' ? 'Root' : 'Admin'} (pulsa para pasar a Modo cabina)` : 'Define la contraseña de Root para activar los perfiles');
+      const act = document.querySelector('.tab.active');
+      if (act && act.offsetParent === null) { const lib = document.querySelector('[data-tab="panel-lib"]'); if (lib) lib.click(); }
+      if (roleSel) { const ad = roleSel.querySelector('option[value="admin"]'); if (ad) ad.hidden = !authData().admin; }
+    }
+    function setRole(r) {
+      role = r;
+      try { if (r === 'cabina') sessionStorage.removeItem('tc_role'); else sessionStorage.setItem('tc_role', r); } catch (e) {}
+      applyRole(); armIdle();
     }
     function openPinModal() {
-      el.pinError.textContent = '';
-      el.pinInput.value = '';
-      el.pinModal.hidden = false;
+      el.pinError.textContent = ''; el.pinInput.value = ''; el.pinModal.hidden = false;
       setTimeout(() => el.pinInput.focus(), 40);
     }
     function closePinModal() { el.pinModal.hidden = true; el.pinInput.value = ''; el.pinError.textContent = ''; }
     function toggleKiosk() {
-      const pin = getKioskPin();
-      if (!kioskLocked) {
-        if (!pin || pin.length < 4) {
-          showError('Para activar el Modo Cabina, primero define un PIN de al menos 4 dígitos en la pestaña ⚙️ Emisora.');
-          const genTab = document.querySelector('[data-tab="panel-gen"]');
-          if (genTab) genTab.click();
-          if (el.kioskPin) el.kioskPin.focus();
-          return;
-        }
-        clearError();
-        kioskLocked = true;
-        LS.set('tc_kiosk_locked', '1');
-        applyKioskState();
-        setStatus('🔒 Modo Cabina activado: ajustes bloqueados.');
-      } else {
-        if (!pin) { kioskLocked = false; LS.set('tc_kiosk_locked', '0'); applyKioskState(); return; }
-        openPinModal();
+      if (!rolesOn()) {
+        showError('Primero define la contraseña de Root en ⚙️ Emisora → Perfiles de acceso para activar el Modo cabina.');
+        const g = document.querySelector('[data-tab="panel-gen"]'); if (g) g.click();
+        setTimeout(() => { const p = $('pwRoot'); if (p) { p.scrollIntoView({ block: 'center' }); p.focus(); } }, 80);
+        return;
       }
+      if (role === 'cabina') { openPinModal(); return; }
+      clearError(); setRole('cabina'); setStatus('🔒 Modo cabina activado: ajustes bloqueados.');
     }
     el.kioskBtn.addEventListener('click', toggleKiosk);
     el.kioskUnlockBtn.addEventListener('click', openPinModal);
     el.pinCancelBtn.addEventListener('click', closePinModal);
     el.pinModal.addEventListener('click', (e) => { if (e.target === el.pinModal) closePinModal(); });
-    function verifyPin() {
-      const expected = getKioskPin();
-      if (el.pinInput.value.trim() === expected) {
-        kioskLocked = false;
-        LS.set('tc_kiosk_locked', '0');
-        applyKioskState();
-        closePinModal();
-        setStatus('🔓 Modo Cabina desbloqueado.');
+    let fails = 0, lockedUntil = 0;
+    async function verifyPin() {
+      const wait = lockedUntil - Date.now();
+      if (wait > 0) { el.pinError.textContent = `Demasiados intentos. Espera ${Math.ceil(wait / 1000)} s.`; return; }
+      const which = roleSel.value;
+      let ok = false;
+      try { ok = await checkPw(which, el.pinInput.value); } catch (e) {}
+      if (ok) {
+        fails = 0; closePinModal(); setRole(which);
+        setStatus(which === 'root' ? '👑 Sesión Root iniciada.' : '🛡️ Sesión Admin iniciada.');
       } else {
-        el.pinError.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+        fails++;
+        if (fails >= 5) { lockedUntil = Date.now() + 30000; fails = 0; el.pinError.textContent = 'Demasiados intentos. Espera 30 s.'; }
+        else el.pinError.textContent = 'Contraseña incorrecta.';
         el.pinInput.select();
       }
     }
     el.pinConfirmBtn.addEventListener('click', verifyPin);
     el.pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPin(); if (e.key === 'Escape') closePinModal(); });
+
+    // migración: el antiguo PIN del Modo Cabina pasa a ser la contraseña de Root
+    async function migrateAccess() {
+      const old = LS.get('tc_kiosk_pin', '');
+      if (old && !authData().root) {
+        const a = authData(); a.root = await hashPw(old); LS.set('tc_auth', JSON.stringify(a));
+      }
+      try { localStorage.removeItem('tc_kiosk_pin'); localStorage.removeItem('tc_kiosk_locked'); } catch (e) {}
+    }
+    await migrateAccess();
+    bootRole();
 
     // ====================== IDENTIDAD DE LA RADIO ======================
     function stationName() { return (el.stationName && el.stationName.value.trim()) || DEFAULT_STATION; }
@@ -1310,7 +1437,7 @@
     function collectServerSettings() {
       return {
         station: el.stationName.value || '', radioName: el.stationName.value || '', businessBio: businessBio(),
-        kioskPin: getKioskPin(), country: currentCountry?.id || '', city: el.citySelect.value || '',
+        country: currentCountry?.id || '', city: el.citySelect.value || '',
         nSelect: el.nSelect.value || '20', modeSelect: el.modeSelect.value || 'rotar',
         rotateApis: !!el.rotateApis.checked, apiUse: Object.assign({}, apiUse),
         models: { gemini: el.textModel.value.trim(), groq: el.groqModel.value.trim(), openrouter: el.openrouterModel.value.trim(), openai: el.openaiModel.value.trim(), elevenlabs: el.elevenModel.value.trim() },
@@ -1405,17 +1532,27 @@
         scheduleServerSave();
       });
     }
-    if (el.kioskPin) {
-      el.kioskPin.value = LS.get('tc_kiosk_pin', '');
-      el.kioskPin.addEventListener('input', () => {
-        const clean = el.kioskPin.value.replace(/\D+/g, '');
-        if (clean !== el.kioskPin.value) el.kioskPin.value = clean;
-        LS.set('tc_kiosk_pin', clean);
-        if (!clean && kioskLocked) { kioskLocked = false; LS.set('tc_kiosk_locked', '0'); applyKioskState(); }
-        scheduleServerSave();
+    (function accessForm() {
+      const pr = $('pwRoot'), pa = $('pwAdmin'), msg = $('accessMsg');
+      const say = (t, bad) => { msg.textContent = t; msg.style.color = bad ? 'var(--bad)' : 'var(--good)'; };
+      const paint = () => { say(rolesOn() ? `Perfiles activos · Root ✔${authData().admin ? ' · Admin ✔' : ''}` : 'Sin contraseña de Root: la app está abierta para todos.', !rolesOn()); };
+      $('saveAccess').addEventListener('click', async () => {
+        const r = pr.value, a2 = pa.value;
+        if (!r && !a2) { say('Escribe una contraseña nueva.', true); return; }
+        if (r && r.length < 6) { say('La contraseña de Root necesita al menos 6 caracteres.', true); return; }
+        if (a2 && a2.length < 6) { say('La contraseña de Admin necesita al menos 6 caracteres.', true); return; }
+        if (!rolesOn() && !r) { say('Define primero la contraseña de Root.', true); return; }
+        if (a2 && r && a2 === r) { say('Root y Admin no pueden tener la misma contraseña.', true); return; }
+        const d = authData();
+        if (r) d.root = await hashPw(r);
+        if (a2) { if (await checkPw('root', a2)) { say('Admin no puede repetir la contraseña de Root.', true); return; } d.admin = await hashPw(a2); }
+        LS.set('tc_auth', JSON.stringify(d));
+        pr.value = ''; pa.value = ''; paint(); applyRole(); armIdle();
       });
-    }
-    applyKioskState();
+      $('clearAdmin').addEventListener('click', () => { const d = authData(); delete d.admin; LS.set('tc_auth', JSON.stringify(d)); paint(); applyRole(); });
+      paint();
+    })();
+    applyRole(); armIdle();
     applyStation();
     el.apiKey.value = LS.get('tc_key', '') || LS.get('tucachapa_gemini_key', '');
     rebuildProviderSelects();
@@ -1880,7 +2017,6 @@
       const st = d.settings || {};
       const rn = st.radioName || st.station || '';
       if (st.businessBio && el.businessBio) { el.businessBio.value = st.businessBio; LS.set('tc_bio', st.businessBio); }
-      if (st.kioskPin && el.kioskPin) { el.kioskPin.value = st.kioskPin; LS.set('tc_kiosk_pin', st.kioskPin); }
       if (rn) { el.stationName.value = rn; LS.set('tc_station', rn); }
       if (st.country) { const cc = COUNTRIES.find((c) => c.id === st.country) || currentCountry; currentCountry = cc; LS.set('tc_country', cc.id); applyFlagTheme(); }
       if (st.city) { LS.set('tc_city', st.city); LS.set('tc_city_for_' + currentCountry.id, st.city); }
@@ -3101,6 +3237,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       ui.key.addEventListener('input', () => { LS.set('tc_key_jamendo', key()); ui.testMsg.textContent = 'Música online'; refreshUI(); });
       ui.use.addEventListener('change', () => { LS.set('tc_api_use_jamendo', ui.use.checked ? '1' : '0'); ui.row.classList.toggle('off', !ui.use.checked); refreshUI(); });
       ui.goKey.addEventListener('click', () => {
+        if (role !== 'root') { showError('Pide al perfil Root que configure el Client ID en Emisora.'); return; }
         const tab = document.querySelector('[data-tab="panel-gen"]'); if (tab) tab.click();
         setTimeout(() => { ui.key.scrollIntoView({ block: 'center', behavior: 'smooth' }); ui.key.focus(); }, 80);
       });
@@ -3203,6 +3340,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         resetPlayback();
         srcMode = mode; songs = libs[mode]; LS.set('tc_src', mode);
         if (mode !== 'spotify') canDuck = true;
+        else if (adapters.spotify && adapters.spotify.mode === 'embed') canDuck = false;
         activeMusic = (mode === 'spotify' && adapters.spotify) ? adapters.spotify : ((mode === 'rimusic' || mode === 'riplay') && adapters.youtube) ? adapters.youtube : localAudio;
         paintMode(); renderPlaylist();
         if (mode === 'spotify') {
@@ -3343,17 +3481,20 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       const q = (id) => document.getElementById(id);
       const ui = {
         panel: q('spPanel'), badge: q('spBadge'), noKey: q('spNoKey'), noKeyMsg: q('spNoKeyMsg'), goKey: q('spGoKey'), env: q('spEnv'),
-        connect: q('spConnectBtn'), logout: q('spLogoutBtn'), my: q('spMyBtn'), lists: q('spLists'), state: q('spState'), url: q('spUrl'), load: q('spLoadBtn'), info: q('spInfo'),
+        engine: q('spEngine'), embedWrap: q('spEmbedWrap'), embedHost: q('spEmbedHost'), connect: q('spConnectBtn'), logout: q('spLogoutBtn'), my: q('spMyBtn'), lists: q('spLists'), state: q('spState'), url: q('spUrl'), load: q('spLoadBtn'), info: q('spInfo'),
         id: q('spId'), use: q('spotifyUse'), row: q('spotifyRow'), redirect: q('spRedirect'), copy: q('spCopyRedirect')
       };
       const SCOPES = 'user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
       const redirect = () => location.origin + location.pathname;
       const b64url = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const cid = () => ui.id.value.trim();
+      ui.engine.value = LS.get('tc_sp_engine', 'auto');
+      ui.engine.addEventListener('change', () => LS.set('tc_sp_engine', ui.engine.value));
+      let ifApi = null;
       let name = '', accountLoaded = false, myLists = [];
 
       // ---------- ajustes guardados (el Client ID vive en ⚙️ Emisora → APIs) ----------
-      ui.id.value = LS.get('tc_sp_id', '019b320b05cd4c97aea6f8d18a3c9023');
+      ui.id.value = LS.get('tc_sp_id', '');
       ui.use.checked = LS.get('tc_api_use_spotify', '1') !== '0';
       ui.row.classList.toggle('off', !ui.use.checked);
       ui.redirect.textContent = /^https?:$/.test(location.protocol) ? redirect() : '(abre la radio desde una web https o http://127.0.0.1 para ver tu Redirect URI)';
@@ -3366,6 +3507,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         setTimeout(() => { ui.copy.textContent = 'Copiar'; }, 2000);
       });
       ui.goKey.addEventListener('click', () => {
+        if (role !== 'root') { showError('Pide al perfil Root que configure el Client ID en Emisora.'); return; }
         const tab = document.querySelector('[data-tab="panel-gen"]'); if (tab) tab.click();
         setTimeout(() => { ui.id.scrollIntoView({ block: 'center', behavior: 'smooth' }); ui.id.focus(); }, 80);
       });
@@ -3403,13 +3545,13 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       function setBadge(text, cls) { ui.badge.textContent = text; ui.badge.className = 'jam-state' + (cls ? ' ' + cls : ''); }
       function refreshUI() {
         const has = !!cid(), on = connected(), enabled = ui.use.checked;
-        ui.noKey.hidden = has && enabled;
+        ui.noKey.hidden = enabled && (has || on);
         ui.noKeyMsg.textContent = !enabled
           ? 'Spotify está desactivado. Actívalo en ⚙️ Emisora → 🔌 APIs (fila Spotify).'
-          : 'Falta el Client ID de Spotify. Pégalo en ⚙️ Emisora → 🔌 APIs (fila Spotify).';
+          : 'Para ver TUS playlists falta el Client ID de Spotify (⚙️ Emisora → 🔌 APIs). Aun así puedes cargar cualquier URI o enlace abajo.';
         ui.connect.hidden = on; ui.logout.hidden = !on;
         ui.connect.disabled = !has || !enabled;
-        ui.load.disabled = !on; ui.my.disabled = !on;
+        ui.load.disabled = false; ui.my.disabled = !on;
         ui.state.textContent = on ? `✅ Spotify conectado${name ? ' como ' + name : ''}` : 'No conectado';
         if (!has) setBadge('Falta Client ID', 'bad');
         else if (!enabled) setBadge('Desactivado', 'bad');
@@ -3418,7 +3560,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       }
       function checkEnv() {
         const msgs = [];
-        if (location.protocol === 'file:') msgs.push('🌐 Abre la radio desde una dirección https (o http://127.0.0.1) para poder iniciar sesión en Spotify.');
+        if (location.protocol === 'file:') msgs.push('ℹ️ Estás en un archivo local: puedes cargar URIs/enlaces con el lector integrado. Para iniciar sesión y ver tus playlists abre la radio desde una dirección https (o http://127.0.0.1).');
         ui.env.hidden = !msgs.length;
         ui.env.textContent = msgs.join('  ');
       }
@@ -3435,7 +3577,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         LS.set('tc_sp_id', cid());
         const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
         const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
-        LS.set('tc_sp_ver', verifier); LS.set('tc_sp_state', state);
+        sessionStorage.setItem('tc_sp_ver', verifier); sessionStorage.setItem('tc_sp_state', state);
         const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
         const p = new URLSearchParams({ response_type: 'code', client_id: cid(), scope: SCOPES, redirect_uri: redirect(), state, code_challenge_method: 'S256', code_challenge: challenge });
         location.href = 'https://accounts.spotify.com/authorize?' + p.toString();
@@ -3445,7 +3587,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         jam.resetPlayback();
         LS.set('tc_sp_tok', 'null'); name = ''; accountLoaded = false;
         if (adapters.spotify) { try { adapters.spotify.disconnect(); } catch (e) {} delete adapters.spotify; }
-        activeMusic = localAudio; canDuck = true;
+        activeMusic = localAudio; canDuck = true; ui.embedWrap.hidden = true;
         libs.spotify.length = 0; myLists = []; ui.lists.hidden = true; ui.lists.innerHTML = '';
         if (srcMode === 'spotify') { renderPlaylist(); setStatus('🟢 Spotify desconectado.'); }
         refreshUI();
@@ -3456,9 +3598,9 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         const code = p.get('code'), st = p.get('state'), err = p.get('error');
         try { history.replaceState({}, '', location.pathname + location.hash); } catch (e) {}
         if (err) { jam.setMode('spotify'); showError('Spotify: ' + err); return; }
-        if (!code || st !== LS.get('tc_sp_state', '')) return;
+        if (!code || st !== (sessionStorage.getItem('tc_sp_state') || '')) return;
         try {
-          const body = new URLSearchParams({ client_id: cid(), grant_type: 'authorization_code', code, redirect_uri: redirect(), code_verifier: LS.get('tc_sp_ver', '') });
+          const body = new URLSearchParams({ client_id: cid(), grant_type: 'authorization_code', code, redirect_uri: redirect(), code_verifier: sessionStorage.getItem('tc_sp_ver') || '' });
           const r = await fetchTimeout('https://accounts.spotify.com/api/token', 15000, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
           const d = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(d.error_description || d.error || 'error ' + r.status);
@@ -3561,7 +3703,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         const pollTimer = setInterval(poll, 2000);
 
         const ad = {
-          kind: 'spotify',
+          kind: 'spotify', mode: 'connect',
           addEventListener(t, f) { (L[t] = L[t] || []).push(f); },
           get paused() { return !st || !st.playing; },
           get ended() { return endedFired; },
@@ -3591,8 +3733,80 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         if (el.bindProgress) el.bindProgress(ad);
         return ad;
       }
-      function ensure() {
-        if (!adapters.spotify) adapters.spotify = createAdapter();
+      // ---------- adaptador: lector integrado (iFrame API de Spotify, sin iniciar sesión) ----------
+      function loadIframeApi() {
+        if (ifApi) return ifApi;
+        ifApi = new Promise((res, rej) => {
+          if (window.IFrameAPI) return res(window.IFrameAPI);
+          const to = setTimeout(() => { ifApi = null; rej(new Error('tiempo agotado cargando el lector de Spotify (revisa tu conexión)')); }, 15000);
+          window.onSpotifyIframeApiReady = (a) => { clearTimeout(to); window.IFrameAPI = a; res(a); };
+          const sc = document.createElement('script'); sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
+          sc.onerror = () => { clearTimeout(to); ifApi = null; rej(new Error('no pude cargar el lector de Spotify (sin internet o bloqueado)')); };
+          document.head.appendChild(sc);
+        });
+        return ifApi;
+      }
+      function createEmbedAdapter() {
+        const L = {};
+        const emit = (t) => (L[t] || []).slice().forEach((f) => { try { f(); } catch (e) {} });
+        let ctrl = null, ctrlP = null, src = null, st = { paused: true, pos: 0, dur: 0 }, endedFired = false, startedAt = 0, lastPos = 0, vol = 1, wantPlay = false;
+        function getCtrl(uri) {
+          if (ctrlP) return ctrlP;
+          ctrlP = loadIframeApi().then((api) => new Promise((res) => {
+            const d = document.createElement('div'); ui.embedHost.innerHTML = ''; ui.embedHost.appendChild(d);
+            api.createController(d, { uri: uri || 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M', width: '100%', height: 152 }, (c) => {
+              ctrl = c;
+              c.addListener('playback_update', (e) => {
+                const dt = (e && e.data) || {};
+                const was = !st.paused;
+                st = { paused: !!dt.isPaused, pos: dt.position || 0, dur: dt.duration || 0 };
+                if (was !== !st.paused && !dt.isBuffering) emit(st.paused ? 'pause' : 'play');
+                if (!st.paused) { lastPos = st.pos; emit('timeupdate'); }
+                // fin: queda en pausa al principio tras haber sonado, o llega al final de una pista suelta
+                if (!endedFired && src && Date.now() - startedAt > 4000) {
+                  const finished = st.paused && st.pos < 1500 && lastPos > 3000;
+                  const single = /:track:/.test(src) && st.dur && st.pos >= st.dur - 800;
+                  if (finished || single) { endedFired = true; emit('ended'); }
+                }
+              });
+              res(c);
+            });
+          })).catch((e) => { ctrlP = null; throw e; });
+          return ctrlP;
+        }
+        const ad = {
+          kind: 'spotify', mode: 'embed',
+          addEventListener(t, f) { (L[t] = L[t] || []).push(f); },
+          get paused() { return st.paused; },
+          get ended() { return endedFired; },
+          get currentTime() { return st.pos / 1000; },
+          set currentTime(v) { if (ctrl) ctrl.seek(Math.max(0, v)); },
+          get duration() { return st.dur ? st.dur / 1000 : NaN; },
+          get volume() { return vol; },
+          set volume(v) { vol = v; },   // el lector integrado no permite cambiar el volumen
+          get src() { return src; },
+          set src(v) {
+            src = v; endedFired = false; lastPos = 0; startedAt = Date.now(); st = { paused: true, pos: 0, dur: 0 }; wantPlay = true;
+            ui.embedWrap.hidden = false;
+            getCtrl(v).then((c) => { c.loadUri(v); setTimeout(() => { if (wantPlay) c.play(); }, 600); })
+              .catch((e) => { showError('Spotify: ' + e.message); emit('pause'); });
+          },
+          getAttribute(n) { return n === 'src' ? src : null; },
+          removeAttribute() { src = null; wantPlay = false; if (ctrl) { try { ctrl.pause(); } catch (e) {} } },
+          play() { wantPlay = true; emit('play'); return getCtrl(src).then((c) => { c.resume(); }).catch((e) => { showError('Spotify: ' + e.message); emit('pause'); }); },
+          pause() { wantPlay = false; emit('pause'); if (ctrl) { try { ctrl.pause(); } catch (e) {} } },
+          activate() {},
+          disconnect() { wantPlay = false; try { if (ctrl) ctrl.destroy(); } catch (e) {} ctrl = null; ctrlP = null; ui.embedHost.innerHTML = ''; ui.embedWrap.hidden = true; }
+        };
+        bindMusic(ad);
+        if (el.bindProgress) el.bindProgress(ad);
+        return ad;
+      }
+      function ensure(kind) {
+        kind = kind || 'connect';
+        if (adapters.spotify && adapters.spotify.mode !== kind) { try { adapters.spotify.disconnect(); } catch (e) {} delete adapters.spotify; }
+        if (!adapters.spotify) adapters.spotify = kind === 'embed' ? createEmbedAdapter() : createAdapter();
+        ui.embedWrap.hidden = kind !== 'embed';
         return Promise.resolve(adapters.spotify);
       }
 
@@ -3687,35 +3901,67 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         } else throw new Error('Spotify no permite cargar artistas con su API actual: usa una lista, un álbum o una pista.');
         return tracks.filter((t) => t && t.uri && (!t.type || t.type === 'track') && !t.is_local);
       }
+      const TYPE_ES = { track: 'Pista', album: 'Álbum', playlist: 'Lista', artist: 'Artista' };
+      async function refTitle(ref, n) {
+        try {
+          const r = await fetchTimeout('https://open.spotify.com/oembed?url=' + encodeURIComponent(`https://open.spotify.com/${ref.type}/${ref.id}`), 6000);
+          const d = r.ok ? await r.json() : null;
+          if (d && d.title) return d.title;
+        } catch (e) {}
+        return `${TYPE_ES[ref.type] || 'Spotify'} de Spotify ${n}`;
+      }
       async function loadPlaylist(auto, pre, label) {
         if (!auto) { clearError(); userAction(); }
         const raw = pre ? '' : (ui.url.value.trim() || (auto ? LS.get('tc_sp_pl', '') : ''));
         const refs = pre ? [] : parseRefs(raw);
-        if (!pre && !refs.length) { if (!auto) showError('Pega una URI o un enlace de Spotify (lista, álbum o pista).'); return; }
-        if (!connected()) { if (!auto) showError('Conecta primero tu cuenta de Spotify.'); return; }
+        if (!pre && !refs.length) { if (!auto) showError('Pega una URI o un enlace de Spotify (lista, álbum, pista o artista).'); return; }
         if (!jam.canReset()) { if (!auto) showError('Espera a que termine el locutor para cargar otra lista.'); return; }
+        const eng = ui.engine.value;
+        let useEmbed = !pre && (eng === 'embed' || !connected());
+        if (!pre && eng === 'connect' && !connected()) { if (!auto) showError('El lector «app de Spotify» necesita iniciar sesión. Cámbialo a «integrado» o conecta tu cuenta.'); return; }
         ui.load.disabled = true; setStatus('⏳ Leyendo de Spotify…'); setBadge('Cargando…', '');
+        let note = '';
         try {
-          const seen = new Set(), tracks = [];
-          if (pre) pre.forEach((t) => { if (!seen.has(t.uri)) { seen.add(t.uri); tracks.push(t); } });
-          else for (const ref of refs) (await fetchRef(ref)).forEach((t) => { if (!seen.has(t.uri)) { seen.add(t.uri); tracks.push(t); } });
-          if (!tracks.length) throw new Error('no hay canciones reproducibles en lo que pegaste');
-          await ensure();
+          const seen = new Set(); let tracks = [];
+          if (!useEmbed) {
+            try {
+              if (pre) pre.forEach((t) => { if (!seen.has(t.uri)) { seen.add(t.uri); tracks.push(t); } });
+              else for (const ref of refs) (await fetchRef(ref)).forEach((t) => { if (!seen.has(t.uri)) { seen.add(t.uri); tracks.push(t); } });
+              if (!tracks.length) throw new Error('no hay canciones reproducibles en lo que pegaste');
+            } catch (e) {
+              if (pre || eng === 'connect') throw e;
+              useEmbed = true; note = ' (Spotify no deja leer esa lista con la API: uso el lector integrado)';
+            }
+          }
+          await ensure(useEmbed ? 'embed' : 'connect');
           jam.resetPlayback();
           libs.spotify.length = 0;
-          tracks.forEach((t) => {
-            const art = (t.artists || []).map((a) => a.name).filter(Boolean);
-            libs.spotify.push({ id: t.uri, url: t.uri, title: t.name, artist: art.join(', '), spoken: art[0] ? `${t.name}, de ${art[0]}` : t.name, name: art.length ? `${art[0]} - ${t.name}` : t.name, dur: t.duration_ms || 0, online: true });
-          });
+          if (useEmbed) {
+            let n = 0;
+            for (const ref of refs) {
+              n++; const uri = `spotify:${ref.type}:${ref.id}`;
+              if (seen.has(uri)) continue; seen.add(uri);
+              const title = await refTitle(ref, n);
+              libs.spotify.push({ id: uri, url: uri, title, artist: 'Spotify', spoken: title, name: title, dur: 0, online: true, ctx: true });
+            }
+            canDuck = false;
+          } else {
+            tracks.forEach((t) => {
+              const art = (t.artists || []).map((a) => a.name).filter(Boolean);
+              libs.spotify.push({ id: t.uri, url: t.uri, title: t.name, artist: art.join(', '), spoken: art[0] ? `${t.name}, de ${art[0]}` : t.name, name: art.length ? `${art[0]} - ${t.name}` : t.name, dur: t.duration_ms || 0, online: true });
+            });
+          }
           if (!pre) LS.set('tc_sp_pl', raw);
           if (srcMode !== 'spotify') jam.setMode('spotify');
           activeMusic = adapters.spotify; songs = libs.spotify;
+          if (useEmbed) canDuck = false;
           renderPlaylist();
-          ui.info.textContent = `${libs.spotify.length} canciones de ${label || 'Spotify'} listas.`;
-          setStatus(`✅ ${libs.spotify.length} canciones de ${label || 'Spotify'} listas. Pulsa "Iniciar Radio".`);
+          const what = useEmbed ? `${libs.spotify.length} elemento(s) de Spotify` : `${libs.spotify.length} canciones de ${label || 'Spotify'}`;
+          ui.info.textContent = `${what} listos${note}.`;
+          setStatus(`✅ ${what} listos${note}. Pulsa "Iniciar Radio".`);
           refreshUI();
         } catch (e) { showError('Spotify: ' + e.message); setStatus('No se pudo cargar de Spotify.'); refreshUI(); }
-        finally { ui.load.disabled = !connected(); }
+        finally { ui.load.disabled = false; }
       }
       ui.connect.addEventListener('click', login);
       ui.my.addEventListener('click', () => showMyLists(false));
@@ -3750,7 +3996,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         if (connected()) await loadAccount();
         if (srcMode === 'spotify') {
           checkEnv();
-          if (connected() && !libs.spotify.length && LS.get('tc_sp_pl', '')) loadPlaylist(true);
+          if (!libs.spotify.length && LS.get('tc_sp_pl', '')) loadPlaylist(true);
         }
       })();
       return { loadPlaylist, ensure, get connected() { return connected(); } };
@@ -4110,6 +4356,24 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       document.addEventListener('visibilitychange', () => { if (!document.hidden && playing()) acquire(); });
     })();
 
+
+
+    // ====================== CAMPOS SECRETOS OCULTOS ======================
+    (function maskSecrets() {
+      ['apiKey', 'groqKey', 'openrouterKey', 'openaiKey', 'elevenKey', 'jamendoKey', 'spId'].forEach((id) => {
+        const inp = $(id); if (!inp || inp.parentNode.classList.contains('secret-wrap')) return;
+        const w = document.createElement('span'); w.className = 'secret-wrap';
+        inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'secret-eye'; b.textContent = '👁'; b.title = 'Mostrar 8 segundos'; b.setAttribute('aria-label', 'Mostrar u ocultar');
+        let t = null;
+        b.addEventListener('click', () => {
+          if (role !== 'root') return;
+          const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; clearTimeout(t);
+          if (show) t = setTimeout(() => { inp.type = 'password'; }, 8000);
+        });
+        w.appendChild(b);
+      });
+    })();
 
     // ====================== GUARDAR Y VOLVER A BIBLIOTECA ======================
     (function saveBars() {
