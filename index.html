@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaraCast V12 - Emisora IA para Negocios</title>
+  <title>TaraCast V13 - Emisora IA para Negocios</title>
   <meta name="theme-color" content="#070a13" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.openai.com https://api.elevenlabs.io https://api.jamendo.com https://accounts.spotify.com https://api.spotify.com https://open.spotify.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://get.geojs.io https://www.youtube.com" />
   <script>
@@ -361,6 +361,13 @@
     .ad-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; padding: 11px; margin-bottom: 8px; background: rgba(8,11,20,.42); border-radius: 12px; border: 1px solid var(--stroke); }
     html[data-theme="light"] .ad-row { background: rgba(255,255,255,.6); }
     .ad-row.off { opacity: .55; }
+    .ads-audio { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--stroke); }
+    .ads-audio h4 { margin: 0 0 6px; }
+    .ad-audio-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; margin-bottom: 8px; background: rgba(8,11,20,.42); border-radius: 12px; border: 1px solid var(--stroke); }
+    html[data-theme="light"] .ad-audio-row { background: rgba(255,255,255,.6); }
+    .ad-audio-row.off { opacity: .55; }
+    .ad-audio-row input[type="text"] { flex: 1; min-width: 150px; }
+    .ad-adm { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
     .ad-row textarea { grid-column: 1 / -1; width: 100%; min-height: 68px; padding: 10px 12px; border-radius: 11px; resize: vertical; }
     .ad-row select { padding: 8px 10px; font-size: .86rem; }
 
@@ -493,7 +500,7 @@
     .pl-item img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #1b2236; flex: none; }
     .pl-item .pl-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
     .pl-item .pl-c { color: var(--muted); font-size: .74rem; flex: none; }
-    body[data-role="admin"] .tab[data-tab="panel-gen"], body[data-role="admin"] .tab[data-tab="panel-loc"], body[data-role="admin"] .tab[data-tab="panel-ads"] { display: none; }
+    body[data-role="admin"] .tab[data-tab="panel-gen"], body[data-role="admin"] .tab[data-tab="panel-loc"] { display: none; }
     body:not([data-role="root"]) .root-only { display: none !important; }
     .secret-wrap { position: relative; display: block; min-width: 0; }
     .secret-wrap input { padding-right: 44px; }
@@ -892,7 +899,7 @@
       <div class="panel-card" id="adsPanel">
         <div class="ads-toolbar">
           <span class="tiny" id="adsCount" style="margin:0"></span>
-          <div class="row" style="align-items:center">
+          <div class="row root-only" style="align-items:center">
             <label for="adsMode" style="margin:0;white-space:nowrap">Modo de emisión:</label>
             <select id="adsMode">
               <option value="rotate">🔄 Rotar 1 por pausa (más natural)</option>
@@ -902,7 +909,18 @@
         </div>
         <p class="info-msg">En modo rotación, el locutor intercala una publicidad distinta en cada pausa sin saturar a tus clientes. Escribe solo datos reales (precios, días y horas): el locutor no inventa nada.</p>
         <div id="adsList"></div>
-        <button type="button" class="mini-btn" id="addAdBtn">＋ Agregar publicidad</button>
+        <button type="button" class="mini-btn root-only" id="addAdBtn">＋ Agregar publicidad</button>
+        <p class="info-msg" id="adsAdminNote" hidden>Perfil Admin: aquí ves y modificas solo las publicidades que Root marcó como «Visible para Admin».</p>
+        <div class="ads-audio" id="adAudioBox">
+          <h4>🔊 Publicidad en audio</h4>
+          <p class="info-msg">Sube archivos de audio (MP3, WAV, M4A…). Al terminar el conteo de canciones, cuando acaba la canción anterior y el locutor, suena la publicidad en audio y después continúa la música. Usa el mismo modo de emisión (1 por pausa o todas).</p>
+          <div id="adAudioList"></div>
+          <span class="tiny" id="adAudioCount"></span>
+          <div class="sp-actions root-only" style="margin-top:6px">
+            <label for="adAudioFile" class="file-trigger-btn">＋ Subir audio de publicidad</label>
+            <input type="file" id="adAudioFile" class="native-file-input" accept="audio/*" multiple />
+          </div>
+        </div>
       </div>
           <div class="save-bar"><span class="save-msg" aria-live="polite"></span><button type="button" class="save-btn">💾 Guardar y volver a Biblioteca</button></div>
     </section>
@@ -1220,6 +1238,7 @@
     }
     const rolesOn = () => !!authData().root;
     let role = 'root';
+    let onRoleHook = null;
     function bootRole() {
       if (!rolesOn()) { role = 'root'; return; }
       const r = sessionStorage.getItem('tc_role');
@@ -1242,6 +1261,7 @@
       const act = document.querySelector('.tab.active');
       if (act && act.offsetParent === null) { const lib = document.querySelector('[data-tab="panel-lib"]'); if (lib) lib.click(); }
       if (roleSel) { const ad = roleSel.querySelector('option[value="admin"]'); if (ad) ad.hidden = !authData().admin; }
+      if (onRoleHook) { try { onRoleHook(); } catch (e) {} }
     }
     function setRole(r) {
       role = r;
@@ -1666,7 +1686,10 @@
     function renderAds() {
       const box = $('adsList');
       box.innerHTML = '';
+      let shown = 0;
       ads.forEach((a, i) => {
+        if (role === 'admin' && !a.adminOk) return;
+        shown++;
         const row = document.createElement('div');
         row.className = 'ad-row' + (a.on ? '' : ' off');
         const sw = document.createElement('label'); sw.className = 'switch';
@@ -1684,18 +1707,134 @@
           if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Borrar?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = '🗑️'; }, 3000); return; }
           ads.splice(i, 1); saveAds(); renderAds();
         });
-        row.append(sw, sel, del, ta);
+        del.hidden = role !== 'root';
+        const adm = document.createElement('label'); adm.className = 'switch ad-adm root-only';
+        const ac = document.createElement('input'); ac.type = 'checkbox'; ac.checked = !!a.adminOk;
+        adm.append(ac, document.createTextNode(' 👁 Visible y editable por Admin'));
+        ac.addEventListener('change', () => { a.adminOk = ac.checked; saveAds(); });
+        row.append(sw, sel, del, ta, adm);
         box.appendChild(row);
       });
+      const nt = $('adsAdminNote'); if (nt) { nt.hidden = role !== 'admin'; if (role === 'admin' && !shown) nt.textContent = 'Perfil Admin: Root aún no ha habilitado ninguna publicidad de texto para ti.'; }
       saveAds();
     }
     $('addAdBtn').addEventListener('click', () => {
-      ads.push({ id: newAdId(), type: 'promo', on: true, text: '' });
+      ads.push({ id: newAdId(), type: 'promo', on: true, adminOk: false, text: '' });
       renderAds();
       const tas = $('adsList').querySelectorAll('textarea');
       if (tas.length) tas[tas.length - 1].focus();
     });
     renderAds();
+
+    // ====================== PUBLICIDAD EN AUDIO ======================
+    // Los audios se guardan en este dispositivo (IndexedDB). Suenan tras el conteo de canciones,
+    // cuando termina la canción anterior y el locutor, y antes de la siguiente canción.
+    const adDbP = new Promise((resolve) => {
+      try {
+        const r = indexedDB.open('tc_adaudio', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'id' });
+        r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(null); r.onblocked = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    async function adTx(mode, fn) {
+      const db = await adDbP; if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('a', mode); const rq = fn(tx.objectStore('a'));
+          tx.oncomplete = () => resolve(rq && rq.result !== undefined ? rq.result : true);
+          tx.onerror = () => resolve(null); tx.onabort = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    let adAudios = [];
+    try { adAudios = JSON.parse(LS.get('tc_adaudios', '[]')); } catch (e) { adAudios = []; }
+    if (!Array.isArray(adAudios)) adAudios = [];
+    let adAudioRot = parseInt(LS.get('tc_adaudio_rot', '0'), 10) || 0;
+    const saveAdAudios = () => LS.set('tc_adaudios', JSON.stringify(adAudios));
+    const activeAdAudios = () => adAudios.filter((a) => a.on);
+    function renderAdAudios() {
+      const box = $('adAudioList'); box.innerHTML = '';
+      let shown = 0;
+      adAudios.forEach((a, i) => {
+        if (role === 'admin' && !a.adminOk) return;
+        shown++;
+        const row = document.createElement('div'); row.className = 'ad-audio-row' + (a.on ? '' : ' off');
+        const sw = document.createElement('label'); sw.className = 'switch';
+        const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = !!a.on; sw.append(chk, document.createTextNode(' Activa'));
+        const nm = document.createElement('input'); nm.type = 'text'; nm.value = a.name; nm.setAttribute('aria-label', 'Nombre de la publicidad en audio'); nm.maxLength = 80;
+        const pv = document.createElement('button'); pv.type = 'button'; pv.className = 'mini-btn'; pv.textContent = '▶ Probar';
+        const rp = document.createElement('label'); rp.className = 'file-trigger-btn'; rp.textContent = '♻ Reemplazar';
+        const rf = document.createElement('input'); rf.type = 'file'; rf.accept = 'audio/*'; rf.className = 'native-file-input'; rf.id = 'adRep' + a.id; rp.htmlFor = rf.id;
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'del-btn'; del.textContent = '🗑️'; del.hidden = role !== 'root';
+        const adm = document.createElement('label'); adm.className = 'switch ad-adm root-only';
+        const ac = document.createElement('input'); ac.type = 'checkbox'; ac.checked = !!a.adminOk; adm.append(ac, document.createTextNode(' 👁 Visible y editable por Admin'));
+        chk.addEventListener('change', () => { a.on = chk.checked; row.classList.toggle('off', !a.on); saveAdAudios(); paintAdAudioCount(); });
+        nm.addEventListener('input', () => { a.name = nm.value; saveAdAudios(); });
+        ac.addEventListener('change', () => { a.adminOk = ac.checked; saveAdAudios(); });
+        let prevAudio = null;
+        pv.addEventListener('click', async () => {
+          if (prevAudio) { prevAudio.pause(); prevAudio = null; pv.textContent = '▶ Probar'; return; }
+          const rec = await adTx('readonly', (st) => st.get(a.id)); if (!rec || !rec.blob) { showError('No encuentro ese audio en este dispositivo.'); return; }
+          const url = URL.createObjectURL(rec.blob); prevAudio = new Audio(url); pv.textContent = '⏹ Parar';
+          const end = () => { prevAudio = null; pv.textContent = '▶ Probar'; try { URL.revokeObjectURL(url); } catch (e) {} };
+          prevAudio.onended = end; prevAudio.onerror = end; prevAudio.play().catch(end);
+        });
+        rf.addEventListener('change', async () => {
+          const f = rf.files && rf.files[0]; rf.value = ''; if (!f) return;
+          if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/i.test(f.name)) { showError('Ese archivo no parece de audio.'); return; }
+          await adTx('readwrite', (st) => st.put({ id: a.id, blob: f, name: f.name })); setStatus('✅ Audio reemplazado.');
+        });
+        del.addEventListener('click', async () => {
+          if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Borrar?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = '🗑️'; }, 3000); return; }
+          await adTx('readwrite', (st) => st.delete(a.id)); adAudios.splice(i, 1); saveAdAudios(); renderAdAudios();
+        });
+        row.append(sw, nm, pv, rp, rf, del, adm); box.appendChild(row);
+      });
+      if (!shown) { const p = document.createElement('p'); p.className = 'tiny'; p.textContent = role === 'admin' ? 'Root aún no ha habilitado ninguna publicidad en audio para ti.' : 'Aún no hay publicidades en audio.'; box.appendChild(p); }
+      paintAdAudioCount();
+    }
+    function paintAdAudioCount() { const n = activeAdAudios().length; $('adAudioCount').textContent = `${n} audio${n === 1 ? '' : 's'} activo${n === 1 ? '' : 's'} de ${adAudios.length}`; }
+    $('adAudioFile').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []); e.target.value = '';
+      if (role !== 'root') return;
+      let ok = 0, bad = 0;
+      for (const f of files) {
+        if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/i.test(f.name)) { bad++; continue; }
+        const id = newAdId();
+        const saved = await adTx('readwrite', (st) => st.put({ id, blob: f, name: f.name }));
+        if (!saved) { showError('No pude guardar el audio en este navegador (¿modo privado o sin espacio?).'); continue; }
+        adAudios.push({ id, name: f.name.replace(/\.[^/.]+$/, '').replace(/_+/g, ' '), on: true, adminOk: false }); ok++;
+      }
+      saveAdAudios(); renderAdAudios();
+      if (bad) showError(`${bad} archivo(s) no eran de audio y se omitieron.`);
+      if (ok) setStatus(`✅ ${ok} audio(s) de publicidad añadidos.`);
+    });
+    function pickAdAudios() {
+      const list = activeAdAudios();
+      if (!list.length) return [];
+      if (adsModeSel.value === 'all' || list.length === 1) return list;
+      const c = list[adAudioRot % list.length]; adAudioRot = (adAudioRot + 1) % 100000; LS.set('tc_adaudio_rot', String(adAudioRot));
+      return [c];
+    }
+    function playOneAdAudio(a) {
+      return new Promise(async (res) => {
+        const rec = await adTx('readonly', (st) => st.get(a.id));
+        if (!rec || !rec.blob) { res(); return; }
+        const url = URL.createObjectURL(rec.blob); let done = false;
+        const fin = () => { if (done) return; done = true; el.djAudio.onended = null; el.djAudio.onerror = null; try { URL.revokeObjectURL(url); } catch (e) {} res(); };
+        setStatus('📣 Publicidad: ' + a.name);
+        el.djAudio.src = url; el.djAudio.volume = 1; el.djAudio.onended = fin; el.djAudio.onerror = fin;
+        stopSpeech = () => { try { el.djAudio.pause(); } catch (e) {} fin(); };
+        el.djAudio.play().catch(fin);
+      });
+    }
+    async function playAdAudios() {
+      const list = pickAdAudios(); if (!list.length) return;
+      onAir = true;
+      try { for (const a of list) await playOneAdAudio(a); } finally { onAir = false; stopSpeech = () => {}; }
+    }
+    onRoleHook = () => { renderAds(); renderAdAudios(); };
+    renderAdAudios();
 
     // Orden aleatorio
     const shuffleChk = $('shuffleChk');
@@ -2943,7 +3082,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       st.advanced = true;
       if (breakState === st) breakState = null;
       blockCount = 0; updateCounter();
-      setTimeout(() => startSong(st.nextIdx >= 0 ? st.nextIdx : pickNextIndex()), 450);
+      setTimeout(async () => { try { await playAdAudios(); } catch (e) {} startSong(st.nextIdx >= 0 ? st.nextIdx : pickNextIndex()); }, 450);
     }
     function afterManual(wasPlaying) {
       if (canDuck) fadeMusic(1, 800);
