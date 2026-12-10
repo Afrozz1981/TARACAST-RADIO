@@ -1,7 +1,7 @@
 /* TaraCast · Service Worker (PWA)
    Guarda solo el "marco" de la app para abrirla sin conexión.
    NO toca música, Jamendo, Gemini ni ninguna llamada a APIs: todo lo externo pasa directo a la red. */
-const VERSION = 'taracast-shell-v13';
+const VERSION = 'taracast-shell-v14';
 const SHELL = ['index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
