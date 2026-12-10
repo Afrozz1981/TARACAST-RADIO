@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaraCast V14 - Emisora IA para Negocios</title>
+  <title>TaraCast V15 - Emisora IA para Negocios</title>
   <meta name="theme-color" content="#070a13" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.openai.com https://api.elevenlabs.io https://api.jamendo.com https://accounts.spotify.com https://api.spotify.com https://open.spotify.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://get.geojs.io https://www.youtube.com" />
   <script>
@@ -715,7 +715,12 @@
           <div class="full">
             <label for="businessBio">🏢 Quiénes somos (historia, especialidad y esencia del local)</label>
             <textarea id="businessBio" rows="3" placeholder="Ej: Somos una cafetería de especialidad fundada en 2018 en el barrio de Gràcia. Tostamos nuestro propio café, hacemos repostería artesanal cada mañana y nos encanta recibir a los vecinos con buena música y trato cercano."></textarea>
-            <span class="tiny">No es publicidad ni ofertas: el locutor IA toma este texto como referencia para hablar con naturalidad sobre tu negocio, su historia, su ambiente o curiosidades del local.</span>
+            <span class="tiny">Es la fuente principal de lo que dice el locutor sobre tu negocio: no inventa datos que no estén aquí.</span>
+          </div>
+          <div class="full">
+            <label for="businessInfo">🍽️ Productos, menú y otros datos del negocio</label>
+            <textarea id="businessInfo" rows="5" placeholder="Una idea por línea. Ej:&#10;Menú del día: lunes a viernes de 13:00 a 16:00, 14 €.&#10;Cachapa con queso de mano, 9 €.&#10;Abrimos de martes a domingo desde las 12:00. Calle Aribau 10, Barcelona.&#10;Reservas por WhatsApp."></textarea>
+            <span class="tiny">Productos, carta, menús, horarios, dirección, contacto… El locutor solo menciona lo que escribas aquí y en «Quiénes somos»; no inventa nada.</span>
           </div>
           <div class="full root-only" id="accessBox">
             <label>🔐 Perfiles de acceso</label>
@@ -975,7 +980,7 @@
         id: 've', name: 'Venezuela', flag: '🇻🇪',
         djs: [
           { id: 've_carlos', name: 'Carlos', apodo: 'El Caraqueño', ini: 'C', color: '#FCD116', ttsVoice: 'Achird', pitch: 0.92, rate: 0.98, accent: 'acento caraqueño de Venezuela: cálido, cercano, ritmo relajado y claro, entonación musical de Caracas', saludos: ['¡Qué más, mi gente!', '¡Epa, mi pana!', '¡Qué tal, mi gente bella!'], muletillas: ['chévere', 'mi pana', 'qué sabroso'] },
-          { id: 've_chuy', name: 'Chuy', apodo: 'El Maracucho', ini: 'Ch', color: '#ff8a65', ttsVoice: 'Fenrir', pitch: 0.97, rate: 1.04, accent: 'acento maracucho de Maracaibo, Venezuela: entonación cantarina y rápida, mucha chispa y buen humor, algún voseo suelto', saludos: ['¡Epa, vale, qué tal!', '¡Muy buenas, mi amor, a todos!', '¡Cónchale, vale, qué rico estar con ustedes!'], muletillas: ['vale', 'qué molleja de bueno', 'chévere'] },
+          { id: 've_chuy', name: 'Chuy', apodo: 'El Maracucho', ini: 'Ch', color: '#ff8a65', ttsVoice: 'Fenrir', pitch: 0.97, rate: 1.04, accent: 'acento maracucho de Maracaibo, Venezuela: entonación cantarina y rápida, mucha chispa, algún voseo suelto', saludos: ['¡Epa, vale, qué tal!', '¡Muy buenas, mi amor, a todos!', '¡Cónchale, vale, qué rico estar con ustedes!'], muletillas: ['vale', 'qué molleja de bueno', 'chévere'] },
           { id: 've_andres', name: 'Andrés', apodo: 'El Andino', ini: 'A', color: '#7ec8ff', ttsVoice: 'Orus', pitch: 0.86, rate: 0.92, accent: 'acento andino merideño de Venezuela: sereno, amable y pausado, trato educado y cercano, voz grave', saludos: ['Muy buenas, mis estimados oyentes.', 'Un abrazo grande, amigos.', '¡Buenas, buenas, gente querida!'], muletillas: ['mi estimado', 'qué belleza', 'una maravilla'] },
           { id: 've_wilmer', name: 'Wilmer', apodo: 'El Margariteño', ini: 'W', color: '#7ee0b0', ttsVoice: 'Puck', pitch: 0.95, rate: 1.0, accent: 'acento oriental margariteño de Venezuela: s aspirada al final de sílaba, alegre, playero y despreocupado', saludos: ['¡Epa, mano, qué hubo!', '¡Qué hay, mi gente de la playa!', '¡Habla, mi hermano, qué tal!'], muletillas: ['mano', 'qué sabroso', 'chévere'] },
           { id: 've_rafael', name: 'Rafael', apodo: 'El Llanero', ini: 'R', color: '#d6a2ff', ttsVoice: 'Alnilam', pitch: 0.84, rate: 0.93, accent: 'acento llanero venezolano: voz grave y pausada, aire campechano y amable, con la cadencia de los Llanos', saludos: ['¡Buenas, compadre y comadre!', '¡Qué más, gente buena!', '¡Cómo están, mi gente!'], muletillas: ['compadre', 'vale', 'qué belleza'] }
@@ -1065,48 +1070,7 @@
       '10.4806,-66.9036,Caracas', '10.6427,-71.6125,Maracaibo', '10.9577,-63.8697,Porlamar'
     ];
 
-    const COUNTRY_CONTENT = {
-      ve: {
-        foods: ['una buena cachapa con queso de mano', 'unos tequeños bien crujientes', 'una arepa rellenita recién hecha', 'un pabellón con su jugo de parchita bien frío', 'unas empanaditas calientes', 'un buen asado negro'],
-        jokes: ['¿Qué le dice una cachapa a un tequeño en pleno mediodía?... Ponte crujiente, mi pana, que hoy tenemos casa llena.', '¿Por qué el jugo de parchita siempre anda tan feliz?... Porque sabe que con una buena arepa hace la pareja perfecta.', '¿Cuál es el colmo de un queso de mano?... Que lo dejen solo y se ponga a derretirse de la emoción.'],
-        topics: ['el calor de Caracas', 'las playas de Margarita', 'los llanos y su música', 'la hallaca en diciembre', 'el café de la mañana']
-      },
-      co: {
-        foods: ['una bandeja paisa bien servida', 'un ajiaco santafereño', 'unas arepas de huevo', 'un sancocho de gallina', 'buñuelos con chocolate', 'una lechona recién horneada'],
-        jokes: ['¿Qué le dijo el ajiaco al arroz?... Nos vemos en la mesa, parce, que hoy hay visita.', '¿Por qué el café colombiano nunca se queda solo?... Porque siempre tiene un amigo paisa que lo acompaña.'],
-        topics: ['el café de la mañana en Medellín', 'las fiestas de Barranquilla', 'la salsa de Cali', 'los pueblos del Eje Cafetero']
-      },
-      es: {
-        foods: ['una paella valenciana', 'una tortilla de patatas', 'un buen jamón ibérico', 'churros con chocolate', 'un gazpacho bien fresco', 'unas croquetas caseras'],
-        jokes: ['¿Qué le dice una tortilla a una patata?... Sin mí, tú no eres nada, chaval.', '¿Por qué el jamón ibérico nunca se pone nervioso?... Porque sabe que siempre hay un buen pan esperándolo.'],
-        topics: ['las tapas con los amigos', 'el fútbol del domingo', 'las fiestas de los pueblos', 'la siesta', 'las terrazas en verano']
-      },
-      do: {
-        foods: ['la bandera dominicana', 'un sancocho de siete carnes', 'mangú con los tres golpes', 'unos tostones bien crujientes'],
-        jokes: ['¿Qué le dijo el mangú al queso frito?... Qué lo qué, compai, sin nosotros no hay desayuno.'],
-        topics: ['el merengue y la bachata', 'las playas de Punta Cana', 'el carnaval de La Vega']
-      },
-      pe: {
-        foods: ['un ceviche bien fresquito', 'un lomo saltado', 'ají de gallina', 'unos anticuchos', 'una causa limeña'],
-        jokes: ['¿Qué le dijo el ceviche al limón?... Sin ti, causa, yo no sería lo mismo.'],
-        topics: ['la gastronomía peruana', 'Machu Picchu', 'la música criolla']
-      },
-      ec: {
-        foods: ['un encebollado bien calientito', 'un hornado con curtido', 'seco de chivo', 'un bolón de verde'],
-        jokes: ['¿Qué le dijo el encebollado al pan?... Tranquilo, ñaño, que contigo la mañana sabe mejor.'],
-        topics: ['la Mitad del Mundo', 'las playas de la costa', 'los mercados de Quito']
-      },
-      bo: {
-        foods: ['unas salteñas recién horneadas', 'un pique a lo macho', 'un silpancho', 'api con pastel'],
-        jokes: ['¿Qué le dijo la salteña al café?... Cuidado, compadre, que me derramo de gusto.'],
-        topics: ['el Salar de Uyuni', 'las fiestas de La Paz', 'la música y las danzas']
-      },
-      ar: {
-        foods: ['un asado a la parrilla', 'empanadas de carne', 'una milanesa napolitana', 'mate con facturas'],
-        jokes: ['¿Qué le dijo el asado al chorizo?... Che, sin vos la parrilla no es lo mismo.'],
-        topics: ['el asado del domingo', 'el mate de la mañana', 'las peñas y el folclore']
-      }
-    };
+
     const COUNTRY_CITIES = {
       ve: ['10.4806,-66.9036,Caracas', '10.6427,-71.6125,Maracaibo', '10.9577,-63.8697,Porlamar', '10.1620,-68.0077,Valencia', '10.0678,-69.3474,Barquisimeto'],
       co: ['4.7110,-74.0721,Bogotá', '6.2442,-75.5812,Medellín', '3.4516,-76.5320,Cali', '10.9685,-74.7813,Barranquilla', '10.3910,-75.4794,Cartagena'],
@@ -1117,10 +1081,6 @@
       bo: ['-16.4897,-68.1193,La Paz', '-17.7833,-63.1821,Santa Cruz', '-17.3895,-66.1568,Cochabamba', '-19.0333,-65.2627,Sucre', '-21.5355,-64.7296,Tarija'],
       ar: ['-34.6037,-58.3816,Buenos Aires', '-31.4201,-64.1888,Córdoba', '-32.9468,-60.6393,Rosario', '-32.8895,-68.8458,Mendoza', '-26.8241,-65.2226,Tucumán']
     };
-    const countryContent = () => COUNTRY_CONTENT[currentCountry.id] || COUNTRY_CONTENT.ve;
-    const countryFoods = () => countryContent().foods;
-    const countryJokes = () => countryContent().jokes;
-    const countryTopics = () => countryContent().topics;
 
     // ====================== UTILIDADES ======================
     const $ = (id) => document.getElementById(id);
@@ -1212,7 +1172,7 @@
     }
 
     const el = {
-      stationName: $('stationName'), businessBio: $('businessBio'), kioskBtn: $('kioskBtn'),
+      stationName: $('stationName'), businessBio: $('businessBio'), businessInfo: $('businessInfo'), kioskBtn: $('kioskBtn'),
       kioskUnlockBtn: $('kioskUnlockBtn'), pinModal: $('pinModal'), pinInput: $('pinInput'), pinError: $('pinError'),
       pinConfirmBtn: $('pinConfirmBtn'), pinCancelBtn: $('pinCancelBtn'),
       apiKey: $('apiKey'), citySelect: $('citySelect'), cityQuery: $('cityQuery'), cityBtn: $('cityBtn'), geoBtn: $('geoBtn'),
@@ -1351,6 +1311,7 @@
     }
     const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     function businessBio() { return (el.businessBio && el.businessBio.value.trim()) || ''; }
+    function businessInfo() { return (el.businessInfo && el.businessInfo.value.trim()) || ''; }
 
     function applyStation() {
       const full = stationFull();
@@ -1473,7 +1434,7 @@
 
     function collectServerSettings() {
       return {
-        station: el.stationName.value || '', radioName: el.stationName.value || '', businessBio: businessBio(),
+        station: el.stationName.value || '', radioName: el.stationName.value || '', businessBio: businessBio(), businessInfo: businessInfo(),
         country: currentCountry?.id || '', city: el.citySelect.value || '',
         nSelect: el.nSelect.value || '20', modeSelect: el.modeSelect.value || 'rotar',
         rotateApis: !!el.rotateApis.checked, apiUse: Object.assign({}, apiUse),
@@ -1568,6 +1529,10 @@
         LS.set('tc_bio', el.businessBio.value.trim());
         scheduleServerSave();
       });
+    }
+    if (el.businessInfo) {
+      el.businessInfo.value = LS.get('tc_info', '');
+      el.businessInfo.addEventListener('input', () => { LS.set('tc_info', el.businessInfo.value.trim()); scheduleServerSave(); });
     }
     (function accessForm() {
       const pr = $('pwRoot'), pa = $('pwAdmin'), msg = $('accessMsg');
@@ -1686,11 +1651,10 @@
 
     const newAdId = () => Date.now() + Math.floor(Math.random() * 1000);
     function activeAds() { return ads.filter((a) => a.on && a.text && a.text.trim()); }
-    function selectAdsForBreak(manual) {
-      // Publicaciones activas = textos (los dice el locutor) + audios (suenan solos tras el conteo de canciones).
-      const t = activeAds(), au = manual ? [] : activeAdAudios();
-      pendingAdAudios = [];
-      if (!t.length && !au.length) return [];
+    // Publicaciones activas = textos (los dice el locutor) + audios (suenan solos).
+    function pickPubs(withAudio) {
+      const t = activeAds(), au = withAudio ? activeAdAudios() : [];
+      if (!t.length && !au.length) return { texts: [], audios: [] };
       const all = t.map((x) => ({ k: 't', x })).concat(au.map((x) => ({ k: 'a', x })));
       let chosen = all;
       if (!(adsModeSel.value === 'all' || all.length === 1)) {
@@ -1698,8 +1662,12 @@
         adRotationIdx = (adRotationIdx + 1) % 100000;
         LS.set('tc_ads_rot', String(adRotationIdx));
       }
-      pendingAdAudios = chosen.filter((c) => c.k === 'a').map((c) => c.x);
-      return chosen.filter((c) => c.k === 't').map((c) => c.x);
+      return { texts: chosen.filter((c) => c.k === 't').map((c) => c.x), audios: chosen.filter((c) => c.k === 'a').map((c) => c.x) };
+    }
+    function selectAdsForBreak(manual) {
+      const r = pickPubs(!manual);
+      pendingAdAudios = r.audios;
+      return r.texts;
     }
     function saveAds() {
       LS.set('tc_ads', JSON.stringify(ads));
@@ -2213,6 +2181,7 @@
       const st = d.settings || {};
       const rn = st.radioName || st.station || '';
       if (st.businessBio && el.businessBio) { el.businessBio.value = st.businessBio; LS.set('tc_bio', st.businessBio); }
+      if (st.businessInfo && el.businessInfo) { el.businessInfo.value = st.businessInfo; LS.set('tc_info', st.businessInfo); }
       if (rn) { el.stationName.value = rn; LS.set('tc_station', rn); }
       if (st.country) { const cc = COUNTRIES.find((c) => c.id === st.country) || currentCountry; currentCountry = cc; LS.set('tc_country', cc.id); applyFlagTheme(); }
       if (st.city) { LS.set('tc_city', st.city); LS.set('tc_city_for_' + currentCountry.id, st.city); }
@@ -2622,15 +2591,15 @@
       return st;
     }
 
-    async function prepareBreakData({ nextIdx, manual, forceLocal }) {
+    async function prepareBreakData({ nextIdx, manual, forceLocal, pubs }) {
       if (serverReady) { try { await serverReady; } catch (e) {} }
       const weather = await getWeather(false);
       const next = !manual && nextIdx >= 0 ? songs[nextIdx] : null;
       const nowSong = manual && currentIndex >= 0 ? songs[currentIndex] : null;
       const cast = chooseCast();
       const ctx = {
-        weather, cast, next, nowSong, manual: !!manual, now: new Date(), ads: selectAdsForBreak(!!manual),
-        bio: businessBio(), recent: history.slice(-3)
+        weather, cast, next, nowSong, manual: !!manual, now: new Date(), ads: pubs || selectAdsForBreak(!!manual),
+        bio: businessBio(), info: businessInfo(), recent: history.slice(-3), pubOnly: !!pubs
       };
       const prov = pickProviders();
       const notes = [];
@@ -2680,20 +2649,30 @@
       const adsRule = adsList
         ? `\n- PUBLICIDAD OBLIGATORIA: menciona este aviso del negocio en esta intervención, con tus palabras, de forma entusiasta y breve, integrado al hilo (no como lista leída). No inventes ningún dato (precio, día, hora, dirección) que no esté escrito aquí:\n${adsList}`
         : '';
-      const bioInfo = (ctx.bio || '').trim()
-        ? `\nIdentidad del establecimiento ("Quiénes somos" — referencia editorial, NO es un anuncio): ${ctx.bio.trim()}\n- Usa ocasionalmente algún detalle real de esa descripción (su historia, ambiente, filosofía o especialidad) para hacer comentarios espontáneos y cercanos sobre el lugar, variando el ángulo en cada pausa y sin inventar datos históricos que no estén ahí.`
-        : '';
+      const bioTxt = (ctx.bio || '').trim(), infoTxt = (ctx.info || '').trim();
+      const bioInfo = (bioTxt ? `\nQUIÉNES SOMOS (fuente principal de lo que dices del negocio — NO es un anuncio): ${bioTxt}` : '')
+        + (infoTxt ? `\nPRODUCTOS, MENÚ Y DATOS DEL NEGOCIO (fuente de datos, NO es un anuncio): ${infoTxt}` : '');
+      const bizRule = bioInfo
+        ? '- Todo lo que cuentes del establecimiento (historia, especialidad, ambiente, productos, menú, horarios, dirección) debe salir SOLO de las secciones "Quiénes somos" y "Productos, menú y datos" de arriba. Toma en cada pausa un detalle distinto, con tus palabras, y no inventes precios, horarios ni datos que no estén escritos.'
+        : '- No hay descripción del negocio: no hables de su historia, productos ni menú y no inventes nada sobre el local.';
+      if (ctx.pubOnly) {
+        return `Eres el guionista de "${stationFull()}", la radio oficial de ${stationName()}.
+Escribe un aviso breve en cabina. ${solo ? 'Habla un solo locutor' : 'Conversan dos locutores'}: ${equipo}.
+Tu ÚNICA tarea es anunciar estas publicaciones del negocio, con tus palabras, de forma clara y entusiasta. No hables del clima, ni de la música, ni de nada más. Un saludo de una frase como máximo. No inventes ningún dato (precio, día, hora, dirección) que no esté escrito aquí:
+${adsList}
+Reglas: español de ${currentCountry.name}, natural, frases cortas, sin emojis ni acotaciones. Duración aproximada: ${35 + ctx.ads.length * 35} palabras.
+Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos puntos (${cast.map((d) => d.name).join(' / ')}). Responde solo con esas líneas.`;
+      }
       return `Eres el guionista de "${stationFull()}", la radio oficial de ${stationName()} en ${w.cityShort}.
-Escribe lo que se dice en cabina entre canciones. ${solo ? 'Habla un solo locutor' : 'Conversan dos locutores, con complicidad y buen humor'}: ${equipo}.
+Escribe lo que se dice en cabina entre canciones. ${solo ? 'Habla un solo locutor' : 'Conversan dos locutores, con complicidad'}: ${equipo}.
 Menciona el nombre de la emisora ("${stationFull()}") de forma natural en alguna intervención, sin repetirlo en exceso.${bioInfo}
 Contexto: hoy es ${dia}, son las ${hora} (${momento}). ${clima}
 ${musica}
 Reglas:
 - Habla en español de ${currentCountry.name}, con la jerga y la cadencia regional de cada locutor, pero natural, sin caricaturizar ni exagerar.
-- Contexto local: el público es de ${currentCountry.name}. Habla de su comida, costumbres, lugares, música e historias (por ejemplo: ${pick(countryTopics())}), sin mezclar referencias de otros países.
+${bizRule}
 - Suena como radio real y espontánea: frases cortas, interjecciones, pausas con comas y puntos suspensivos. Nada de lenguaje de folleto.
-- Comenta el clima de forma natural${w.ok ? ` e incluye la frase "Estamos a ${w.temp} grados"` : ''}; relaciónalo con el antojo de ${pick(countryFoods())} u otro plato típico de ${currentCountry.name} (sin repetir siempre lo mismo).
-- Puedes meter un chiste corto, blanco y familiar (nada obsceno, político ni sobre etnias).
+- Comenta el clima de forma natural${w.ok ? ` e incluye la frase "Estamos a ${w.temp} grados"` : ''}, en una o dos frases.
 - Nunca uses emojis, acotaciones ni palabras en mayúsculas sostenidas, salvo ${stationName().toUpperCase()}.
 ${adsRule.trimStart()}
 - Duración aproximada: ${(solo ? 90 : 130) + (ctx.ads ? ctx.ads.length * 35 : 0)} palabras en total.
@@ -2923,40 +2902,45 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
 
     function buildLocalScript(ctx) {
       const { weather: w, cast, next, nowSong, now, manual } = ctx;
+      const A = cast[0], B = cast[1] || null;
+      const adTxt = (a) => AD_LEAD[a.type] + a.text.trim().replace(/[.!?…]+$/, '') + '.';
+      const adList = (ctx.ads || []).map(adTxt);
+      if (ctx.pubOnly) {
+        if (!B) { const l = [{ dj: A, text: `${pick(A.saludos)} ${adList.join(' ')}` }]; l.fromAI = false; return l; }
+        const l = [{ dj: A, text: `${pick(A.saludos)} ${adList[0] || ''}` }].concat(adList.slice(1).map((t, i) => ({ dj: i % 2 === 0 ? B : A, text: t })));
+        l.fromAI = false; return l;
+      }
       const momento = momentOfDay(now);
       const saludoHora = { madrugada: 'buenas madrugadas', mañana: 'buenos días', mediodía: 'buenas tardes', tarde: 'buenas tardes', noche: 'buenas noches' }[momento];
-      const A = cast[0], B = cast[1] || null;
-      const comida = pick(countryFoods());
-      const bioFacts = (ctx.bio || '').split(/[.!?\n]+/).map((s) => s.trim()).filter((s) => s.length > 12);
-      const tema = bioFacts.length ? pick(bioFacts).replace(/^(somos|es)\s+/i, '').toLowerCase() : pick(countryTopics());
+      const split = (t) => (t || '').split(/[.!?\n]+/).map((x) => x.trim()).filter((x) => x.length > 12);
+      const facts = split(ctx.bio).concat(split(ctx.info));
+      const f1 = facts.length ? pick(facts) : '';
+      let f2 = ''; if (facts.length > 1) { do { f2 = pick(facts); } while (f2 === f1); }
       let clima;
       if (!w.ok) clima = `Hoy el cielo en ${w.cityShort} está dando de qué hablar`;
       else clima = `Estamos a ${w.temp} grados en ${w.cityShort}, con el día ${w.desc}`;
       let comentario;
-      if (w.ok && (w.kind === 'rain' || w.kind === 'storm')) comentario = `agarren el paraguas, ${pick(A.muletillas)}, que hoy se antoja ${comida} bien calientico`;
-      else if (w.ok && w.kind === 'snow') comentario = `abríguense bien, que con este frío lo que provoca es ${comida}`;
-      else if (w.ok && w.temp <= 12) comentario = `abríguense, que hace fresquito, y con este clima cae perfecto ${comida}`;
-      else if (w.ok && w.temp >= 27) comentario = `qué calor, ${pick(A.muletillas)}, hidrátense con algo bien frío y acompáñenlo con ${comida}`;
-      else if (!w.ok) comentario = `y como siempre, se antoja ${comida}, ${pick(A.muletillas)}`;
-      else comentario = `un clima ideal para disfrutar ${comida}, ${pick(A.muletillas)}`;
-      const chiste = pick(countryJokes());
-      const adTxt = (a) => AD_LEAD[a.type] + a.text.trim().replace(/[.!?…]+$/, '') + '.';
-      const adList = (ctx.ads || []).map(adTxt);
+      if (w.ok && (w.kind === 'rain' || w.kind === 'storm')) comentario = `agarren el paraguas, ${pick(A.muletillas)}`;
+      else if (w.ok && w.kind === 'snow') comentario = 'abríguense bien';
+      else if (w.ok && w.temp <= 12) comentario = `abríguense, que hace fresquito, ${pick(A.muletillas)}`;
+      else if (w.ok && w.temp >= 27) comentario = `qué calor, ${pick(A.muletillas)}, hidrátense`;
+      else if (!w.ok) comentario = `y como siempre, ${pick(A.muletillas)}`;
+      else comentario = `un clima ideal para salir, ${pick(A.muletillas)}`;
       const intro = manual
         ? (nowSong ? `Y esto que están escuchando es ${nowSong.spoken}. Sigan disfrutando la música.` : 'Y sigan disfrutando la música, mi gente.')
         : `Y ahora, para seguir la música, escuchen ${next ? next.spoken : 'más música variada'}.`;
       if (!B) {
-        const txt = `${pick(A.saludos)} ${saludoHora[0].toUpperCase() + saludoHora.slice(1)} a todos en ${stationFull()}... ${clima}... ${comentario}. Y ya que estamos, ${tema} siempre da de qué hablar. ${adList.length ? adList.join(' ') + ' ' : ''}Y mientras tanto, un chistecito... ${chiste}... ${pick(A.muletillas)}. ${intro}`;
+        const txt = `${pick(A.saludos)} ${saludoHora[0].toUpperCase() + saludoHora.slice(1)} a todos en ${stationFull()}... ${clima}... ${comentario}. ${f1 ? 'Les cuento: ' + f1 + '. ' : ''}${f2 ? f2 + '. ' : ''}${adList.length ? adList.join(' ') + ' ' : ''}${intro}`;
         const l = [{ dj: A, text: txt }]; l.fromAI = false; return l;
       }
       const l = [
         { dj: A, text: `${pick(A.saludos)} ${saludoHora[0].toUpperCase() + saludoHora.slice(1)} en ${stationFull()}. Aquí estoy con mi compadre ${B.name}.` },
         { dj: B, text: `${pick(B.saludos)} Oye, ${A.name}, ¿viste cómo está el día? ${clima}.` },
-        { dj: A, text: `Pues sí... ${comentario}. Y hablando de ${tema}, hay mucho que contar.` },
-        ...adList.map((t, i) => ({ dj: i % 2 === 0 ? B : A, text: t })),
-        { dj: B, text: `${pick(B.muletillas)}, tú sí sabes. Y mira este chiste... ${chiste}` },
-        { dj: A, text: `Ja, ja, ja... ${pick(A.muletillas)}. ${intro}` }
+        { dj: A, text: `Pues sí... ${comentario}.${f1 ? ' Y les cuento: ' + f1 + '.' : ''}` }
       ];
+      if (f2) l.push({ dj: B, text: `${pick(B.muletillas)}, y no se olviden: ${f2}.` });
+      adList.forEach((t, i) => l.push({ dj: i % 2 === 0 ? B : A, text: t }));
+      l.push({ dj: A, text: `${pick(A.muletillas)}. ${intro}` });
       l.fromAI = false;
       return l;
     }
@@ -3081,7 +3065,7 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         if (data.audioUrl) { try { URL.revokeObjectURL(data.audioUrl); } catch (e) {} }
         (data.audioSegments || []).forEach((s) => { try { URL.revokeObjectURL(s.url); } catch (e) {} });
         st.djDone = true;
-        if (st.manual) afterManual(musicWasPlaying); else tryAdvance(st);
+        if (st.manual) { afterManual(musicWasPlaying); if (st.onDone) st.onDone(); } else tryAdvance(st);
       };
       const useBrowser = () => {
         const cancel = browserSpeak(data, highlightLine, finish);
@@ -3150,15 +3134,25 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
     async function manualBreak() {
       if (onAir) return;
       clearError(); userAction();
+      const pubs = pickPubs(true);
+      if (!pubs.texts.length && !pubs.audios.length) { showError('Publicaciones no disponibles'); setStatus('Publicaciones no disponibles'); return; }
       el.djBtn.disabled = true;
-      setStatus('⏳ El locutor se está preparando…');
       try {
-        const data = await prepareBreakData({ nextIdx: -1, manual: true });
-        speakBreak(data, { manual: true });
+        if (pubs.texts.length) {
+          setStatus('⏳ El locutor se está preparando…');
+          const data = await prepareBreakData({ nextIdx: -1, manual: true, pubs: pubs.texts });
+          await new Promise((res) => speakBreak(data, { manual: true, onDone: res }));
+        }
+        if (pubs.audios.length) {
+          const wasPlaying = !el.music.paused && !el.music.ended;
+          if (wasPlaying) { if (canDuck) fadeMusic(0.18, 500); else el.music.pause(); }
+          pendingAdAudios = pubs.audios;
+          await playAdAudios();
+          afterManual(wasPlaying);
+        }
       } catch (e) {
-        showError('No se pudo preparar al locutor: ' + e.message);
-        el.djBtn.disabled = false;
-      }
+        showError('No se pudo reproducir la publicación: ' + e.message);
+      } finally { el.djBtn.disabled = false; }
     }
 
     let primed = false;
