@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaraCast V15 - Emisora IA para Negocios</title>
+  <title>TaraCast V16 - Emisora IA para Negocios</title>
   <meta name="theme-color" content="#070a13" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.openai.com https://api.elevenlabs.io https://api.jamendo.com https://accounts.spotify.com https://api.spotify.com https://open.spotify.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://get.geojs.io https://www.youtube.com" />
   <script>
@@ -538,7 +538,7 @@
 
     <div class="kiosk-banner" id="kioskBanner" role="status">
       <span>🔒 <strong>Modo Cabina activo:</strong> los ajustes y las claves están protegidos para el personal del local.</span>
-      <button type="button" class="mini-btn" id="kioskUnlockBtn">Desbloquear con PIN</button>
+      <button type="button" class="mini-btn" id="kioskUnlockBtn">Iniciar sesión</button>
     </div>
 
     <section class="hero card" aria-label="Reproductor de radio">
@@ -914,7 +914,7 @@
             </select>
           </div>
         </div>
-        <p class="info-msg">En modo rotación, el locutor intercala una publicidad distinta en cada pausa sin saturar a tus clientes. Escribe solo datos reales (precios, días y horas): el locutor no inventa nada.</p>
+        <p class="info-msg"><strong>Sin publicaciones activas no se reproduce nada</strong> al llegar el conteo de canciones: la música sigue. Si toca un texto, habla el locutor; si toca un audio, suena el audio. En modo rotación, el locutor intercala una publicidad distinta en cada pausa sin saturar a tus clientes. Escribe solo datos reales (precios, días y horas): el locutor no inventa nada.</p>
         <div id="adsList"></div>
         <button type="button" class="mini-btn root-only" id="addAdBtn">＋ Agregar publicidad</button>
         <p class="info-msg" id="adsAdminNote" hidden>Perfil Admin: aquí ves y modificas solo las publicidades que Root marcó como «Visible para Admin».</p>
@@ -947,7 +947,7 @@
           <div class="save-bar"><span class="save-msg" aria-live="polite"></span><button type="button" class="save-btn">💾 Guardar y volver a Biblioteca</button></div>
     </section>
 
-    <footer class="footer" id="footerText">🎙️ TaraCast · Tu propia emisora comercial con IA · Tu música nunca sale del navegador</footer>
+    <footer class="footer" id="footerText">🎙️ TaraCast · Tu propia emisora comercial con IA · Tu música nunca sale del navegador · V16</footer>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
@@ -1640,17 +1640,14 @@
     let adRotationIdx = parseInt(LS.get('tc_ads_rot', '0'), 10) || 0;
     try { ads = JSON.parse(LS.get('tc_ads', 'null')); } catch (e) { ads = null; }
     if (!Array.isArray(ads)) {
-      ads = [
-        { id: 1, type: 'promo', on: false, text: 'EJEMPLO: los martes, 2x1 en el plato estrella de la casa. Edita este texto con tu promoción real y actívala.' },
-        { id: 2, type: 'evento', on: false, text: 'EJEMPLO: música en vivo este sábado a las 9 de la noche. Edita este texto con tu evento real y actívalo.' }
-      ];
+      ads = [];
     }
     const adsModeSel = $('adsMode');
     adsModeSel.value = LS.get('tc_ads_mode', 'rotate');
     adsModeSel.addEventListener('change', () => { LS.set('tc_ads_mode', adsModeSel.value); saveAds(); });
 
     const newAdId = () => Date.now() + Math.floor(Math.random() * 1000);
-    function activeAds() { return ads.filter((a) => a.on && a.text && a.text.trim()); }
+    function activeAds() { return ads.filter((a) => a.on && a.text && a.text.trim() && !/^EJEMPLO:/i.test(a.text.trim())); }
     // Publicaciones activas = textos (los dice el locutor) + audios (suenan solos).
     function pickPubs(withAudio) {
       const t = activeAds(), au = withAudio ? activeAdAudios() : [];
@@ -2548,7 +2545,7 @@
       p.addEventListener('timeupdate', () => {
         if (p !== activeMusic) return;
         const st = breakState, d = p.duration, t = p.currentTime;
-        if (st && !st.started && !st.manual && st.ready && canDuck && isFinite(d) && d > TALKOVER_SEC * 2 && d - t <= TALKOVER_SEC) launchBreak();
+        if (st && !st.started && !st.manual && !st.noVoice && st.ready && canDuck && isFinite(d) && d > TALKOVER_SEC * 2 && d - t <= TALKOVER_SEC) launchBreak();
       });
       p.addEventListener('ended', () => {
         if (p !== activeMusic) return;
@@ -2584,21 +2581,26 @@
 
     function startPrepare() {
       const nextIdx = pickNextIndex();
-      const st = { nextIdx, started: false, djDone: false, advanced: false, ready: false, musicEnded: false, manual: false };
-      st.promise = prepareBreakData({ nextIdx, manual: false })
+      const st = { nextIdx, started: false, djDone: false, advanced: false, ready: false, musicEnded: false, manual: false, noVoice: false };
+      // Al llegar el conteo solo se emite lo que esté habilitado: texto -> locutor, audio -> audio, nada -> música sigue.
+      const pubs = pickPubs(true);
+      pendingAdAudios = pubs.audios;
+      st.texts = pubs.texts;
+      if (!pubs.texts.length) { st.noVoice = true; st.ready = true; st.promise = Promise.resolve(null); return st; }
+      st.promise = prepareBreakData({ nextIdx, manual: false, autoAds: pubs.texts })
         .then((d) => { st.ready = true; return d; })
         .catch(() => { st.ready = true; return null; });
       return st;
     }
 
-    async function prepareBreakData({ nextIdx, manual, forceLocal, pubs }) {
+    async function prepareBreakData({ nextIdx, manual, forceLocal, pubs, autoAds }) {
       if (serverReady) { try { await serverReady; } catch (e) {} }
       const weather = await getWeather(false);
       const next = !manual && nextIdx >= 0 ? songs[nextIdx] : null;
       const nowSong = manual && currentIndex >= 0 ? songs[currentIndex] : null;
       const cast = chooseCast();
       const ctx = {
-        weather, cast, next, nowSong, manual: !!manual, now: new Date(), ads: pubs || selectAdsForBreak(!!manual),
+        weather, cast, next, nowSong, manual: !!manual, now: new Date(), ads: pubs || autoAds || selectAdsForBreak(!!manual),
         bio: businessBio(), info: businessInfo(), recent: history.slice(-3), pubOnly: !!pubs
       };
       const prov = pickProviders();
@@ -2673,6 +2675,7 @@ Reglas:
 ${bizRule}
 - Suena como radio real y espontánea: frases cortas, interjecciones, pausas con comas y puntos suspensivos. Nada de lenguaje de folleto.
 - Comenta el clima de forma natural${w.ok ? ` e incluye la frase "Estamos a ${w.temp} grados"` : ''}, en una o dos frases.
+- Prohibido contar chistes y mencionar platos, comidas o productos que no estén escritos en los datos del negocio.
 - Nunca uses emojis, acotaciones ni palabras en mayúsculas sostenidas, salvo ${stationName().toUpperCase()}.
 ${adsRule.trimStart()}
 - Duración aproximada: ${(solo ? 90 : 130) + (ctx.ads ? ctx.ads.length * 35 : 0)} palabras en total.
@@ -3039,11 +3042,14 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
       const st = breakState;
       if (!st || st.started) return;
       st.started = true;
+      if (st.noVoice) {            // sin textos habilitados: no habla el locutor (si hay audio, suena en advance)
+        st.musicEnded = true; st.djDone = true; advance(st); return;
+      }
       el.counter.textContent = '🎙️ ¡Al aire el locutor!';
       setStatus('🎙️ El locutor está entrando al aire…');
       let data = null;
       try { data = await Promise.race([st.promise, sleep(45000).then(() => null)]); } catch (e) {}
-      if (!data) data = await prepareBreakData({ nextIdx: st.nextIdx, manual: false, forceLocal: true });
+      if (!data) data = await prepareBreakData({ nextIdx: st.nextIdx, manual: false, forceLocal: true, autoAds: st.texts || [] });
       if (el.music.ended || el.music.paused) st.musicEnded = true;
       speakBreak(data, st);
     }
