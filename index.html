@@ -3,23 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaraCast V16 - Emisora IA para Negocios</title>
+  <title>TaraCast V17 - Emisora IA para Negocios</title>
   <meta name="theme-color" content="#070a13" />
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.openai.com https://api.elevenlabs.io https://api.jamendo.com https://accounts.spotify.com https://api.spotify.com https://open.spotify.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://api.bigdatacloud.net https://get.geojs.io https://www.youtube.com" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TaraCast" />
   <script>
     if (/^https?:$/.test(location.protocol)) {
       (function () {
-        var add = function (tag, attrs) {
-          var e = document.createElement(tag);
-          for (var k in attrs) e.setAttribute(k, attrs[k]);
-          document.head.appendChild(e);
-        };
-        add('link', { rel: 'manifest', href: 'manifest.webmanifest' });
-        add('link', { rel: 'icon', href: 'icon.svg', type: 'image/svg+xml' });
-        add('link', { rel: 'apple-touch-icon', href: 'icon-192.png' });
-        add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
-        add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
-        add('meta', { name: 'apple-mobile-web-app-title', content: 'TaraCast' });
         // PWA: modo sin conexión del "marco" de la app (no guarda música ni llamadas a APIs). En apps Capacitor no se usa.
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', function () {
@@ -134,6 +129,9 @@
       transition: transform .16s, border-color .16s, background .16s;
     }
     .icon-btn:hover { transform: translateY(-2px); border-color: var(--stroke2); }
+    .install-help { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 60; max-width: 460px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--stroke2); box-shadow: var(--shadow); backdrop-filter: blur(14px); font-size: .9rem; }
+    .install-help[hidden] { display: none; }
+    .install-help b { color: var(--amarillo); }
     .icon-btn.locked { background: color-mix(in srgb, var(--amarillo) 18%, transparent); border-color: var(--stroke2); color: var(--amarillo); }
 
     /* ---------- Modo Cabina (Bloqueo PIN) ---------- */
@@ -515,7 +513,6 @@
       opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
-  <link rel="manifest" href="manifest.json" />
 </head>
 <body>
   <div class="app">
@@ -531,6 +528,7 @@
         <div class="clock" aria-label="Hora local"><span id="clockTime">--:--</span><small id="clockDate">—</small></div>
         <span class="onair" id="onairBadge">AL AIRE</span>
         <span class="badge" id="counterBadge">Canción 0 / 20</span>
+        <button type="button" class="icon-btn" id="installBtn" hidden title="Instalar TaraCast en este dispositivo" aria-label="Instalar app">📲</button>
         <button type="button" class="icon-btn" id="kioskBtn" title="Bloquear configuración (Modo Cabina)" aria-label="Modo Cabina">🔓</button>
         <button type="button" class="icon-btn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">☀️</button>
       </div>
@@ -923,6 +921,7 @@
           <p class="info-msg">Sube archivos de audio (MP3, WAV, M4A…). Cuentan como publicaciones activas junto a las de texto. Solo suenan al terminar el conteo de canciones (cuando acaba la canción anterior y el locutor), nunca los lee la IA; después continúa la música. Usan el mismo modo de emisión (1 por pausa o todas).</p>
           <div id="adAudioList"></div>
           <span class="tiny" id="adAudioCount"></span>
+          <p class="tiny root-only" style="margin:6px 0 0">📁 Con «Guardar copia en la carpeta AudioPist-Publicity» activado en un audio, se guarda una copia en esa carpeta: en Chrome/Edge de ordenador eliges una vez dónde crearla; en móvil se descarga a Descargas con ese prefijo.</p>
           <div class="sp-actions root-only" style="margin-top:6px">
             <label for="adAudioFile" class="file-trigger-btn">＋ Subir audio de publicidad</label>
             <input type="file" id="adAudioFile" class="native-file-input" accept="audio/*" multiple />
@@ -947,7 +946,7 @@
           <div class="save-bar"><span class="save-msg" aria-live="polite"></span><button type="button" class="save-btn">💾 Guardar y volver a Biblioteca</button></div>
     </section>
 
-    <footer class="footer" id="footerText">🎙️ TaraCast · Tu propia emisora comercial con IA · Tu música nunca sale del navegador · V16</footer>
+    <footer class="footer" id="footerText">🎙️ TaraCast · Tu propia emisora comercial con IA · Tu música nunca sale del navegador · V17</footer>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
@@ -969,6 +968,11 @@
         <button type="button" class="btn-play" id="pinConfirmBtn" style="padding:10px 18px;border-radius:12px;font-weight:800;border:none;cursor:pointer">Entrar</button>
       </div>
     </div>
+  </div>
+
+  <div class="install-help" id="installHelp" hidden role="dialog" aria-label="Cómo instalar TaraCast">
+    <div id="installHelpText"></div>
+    <div style="text-align:right;margin-top:8px"><button type="button" class="mini-btn" id="installHelpClose">Entendido</button></div>
   </div>
 
   <script type="module">
@@ -1724,20 +1728,60 @@
     // cuando termina la canción anterior y el locutor, y antes de la siguiente canción.
     const adDbP = new Promise((resolve) => {
       try {
-        const r = indexedDB.open('tc_adaudio', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'id' });
+        const r = indexedDB.open('tc_adaudio', 2);
+        r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('a')) d.createObjectStore('a', { keyPath: 'id' }); if (!d.objectStoreNames.contains('h')) d.createObjectStore('h'); };
         r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(null); r.onblocked = () => resolve(null);
       } catch (e) { resolve(null); }
     });
-    async function adTx(mode, fn) {
+    async function adTx(mode, fn, store) {
       const db = await adDbP; if (!db) return null;
       return new Promise((resolve) => {
         try {
-          const tx = db.transaction('a', mode); const rq = fn(tx.objectStore('a'));
+          const tx = db.transaction(store || 'a', mode); const rq = fn(tx.objectStore(store || 'a'));
           tx.oncomplete = () => resolve(rq && rq.result !== undefined ? rq.result : true);
           tx.onerror = () => resolve(null); tx.onabort = () => resolve(null);
         } catch (e) { resolve(null); }
       });
+    }
+    // ---------- carpeta AudioPist-Publicity (copia opcional de cada audio) ----------
+    const PUB_DIR = 'AudioPist-Publicity';
+    const fsOK = () => typeof window.showDirectoryPicker === 'function';
+    async function pubParent() {
+      const h = await adTx('readonly', (st) => st.get('dir'), 'h');
+      if (h && h !== true) {
+        try {
+          let q = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
+          if (q !== 'granted' && h.requestPermission) q = await h.requestPermission({ mode: 'readwrite' });
+          if (q === 'granted') return h;
+        } catch (e) {}
+      }
+      const nh = await window.showDirectoryPicker({ id: 'taracast-pub', mode: 'readwrite' });
+      await adTx('readwrite', (st) => st.put(nh, 'dir'), 'h');
+      return nh;
+    }
+    const safeFile = (n) => (n || '').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'publicidad';
+    async function saveToPubFolder(a) {
+      const rec = await adTx('readonly', (st) => st.get(a.id));
+      if (!rec || !rec.blob) return { ok: false, msg: 'No encuentro ese audio en este dispositivo.' };
+      const ext = ((rec.name || '').match(/\.([a-z0-9]+)$/i) || [])[1] || (/mp4/.test(rec.blob.type) ? 'm4a' : 'webm');
+      const fname = safeFile(a.name) + '.' + ext;
+      if (fsOK()) {
+        try {
+          const parent = await pubParent();
+          const dir = await parent.getDirectoryHandle(PUB_DIR, { create: true });
+          const fh = await dir.getFileHandle(fname, { create: true });
+          const w = await fh.createWritable(); await w.write(rec.blob); await w.close();
+          return { ok: true, msg: `✅ Guardado en la carpeta ${PUB_DIR}: ${fname}` };
+        } catch (e) {
+          if (e && e.name === 'AbortError') return { ok: false, msg: 'Guardado cancelado: no elegiste carpeta.' };
+          return { ok: false, msg: 'No pude guardar en la carpeta: ' + (e && e.message ? e.message : e) };
+        }
+      }
+      // móvil / Firefox: el navegador no permite crear carpetas; se descarga con el prefijo de la carpeta
+      const url = URL.createObjectURL(rec.blob), l = document.createElement('a');
+      l.href = url; l.download = `${PUB_DIR}_${fname}`; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+      return { ok: true, msg: `⬇️ Este navegador no deja elegir carpetas: descargué «${PUB_DIR}_${fname}» en Descargas.` };
     }
     try { adAudios = JSON.parse(LS.get('tc_adaudios', '[]')); } catch (e) { adAudios = []; }
     if (!Array.isArray(adAudios)) adAudios = [];
@@ -1759,6 +1803,14 @@
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-btn'; del.textContent = '🗑️'; del.hidden = role !== 'root';
         const adm = document.createElement('label'); adm.className = 'switch ad-adm root-only';
         const ac = document.createElement('input'); ac.type = 'checkbox'; ac.checked = !!a.adminOk; adm.append(ac, document.createTextNode(' 👁 Visible y editable por Admin'));
+        const fsw = document.createElement('label'); fsw.className = 'switch ad-adm root-only';
+        const fc = document.createElement('input'); fc.type = 'checkbox'; fc.checked = !!a.save; fsw.append(fc, document.createTextNode(` 📁 Guardar copia en la carpeta ${PUB_DIR}`));
+        fc.addEventListener('change', async () => {
+          a.save = fc.checked; saveAdAudios();
+          if (!fc.checked) return;
+          const r = await saveToPubFolder(a);
+          if (r.ok) setStatus(r.msg); else { a.save = false; fc.checked = false; saveAdAudios(); showError(r.msg); }
+        });
         chk.addEventListener('change', () => { a.on = chk.checked; row.classList.toggle('off', !a.on); saveAdAudios(); paintAdAudioCount(); });
         nm.addEventListener('input', () => { a.name = nm.value; saveAdAudios(); });
         ac.addEventListener('change', () => { a.adminOk = ac.checked; saveAdAudios(); });
@@ -1774,12 +1826,13 @@
           const f = rf.files && rf.files[0]; rf.value = ''; if (!f) return;
           if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/i.test(f.name)) { showError('Ese archivo no parece de audio.'); return; }
           await adTx('readwrite', (st) => st.put({ id: a.id, blob: f, name: f.name })); setStatus('✅ Audio reemplazado.');
+          if (a.save) { const r = await saveToPubFolder(a); if (r.ok) setStatus(r.msg); else showError(r.msg); }
         });
         del.addEventListener('click', async () => {
           if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Borrar?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = '🗑️'; }, 3000); return; }
           await adTx('readwrite', (st) => st.delete(a.id)); adAudios.splice(i, 1); saveAdAudios(); renderAdAudios();
         });
-        row.append(sw, nm, pv, rp, rf, del, adm); box.appendChild(row);
+        row.append(sw, nm, pv, rp, rf, del, adm, fsw); box.appendChild(row);
       });
       if (!shown) { const p = document.createElement('p'); p.className = 'tiny'; p.textContent = role === 'admin' ? 'Root aún no ha habilitado ninguna publicidad en audio para ti.' : 'Aún no hay publicidades en audio.'; box.appendChild(p); }
       paintAdAudioCount();
@@ -1794,7 +1847,7 @@
         const id = newAdId();
         const saved = await adTx('readwrite', (st) => st.put({ id, blob: f, name: f.name }));
         if (!saved) { showError('No pude guardar el audio en este navegador (¿modo privado o sin espacio?).'); continue; }
-        adAudios.push({ id, name: f.name.replace(/\.[^/.]+$/, '').replace(/_+/g, ' '), on: true, adminOk: false }); ok++;
+        adAudios.push({ id, name: f.name.replace(/\.[^/.]+$/, '').replace(/_+/g, ' '), on: true, adminOk: false, save: false }); ok++;
       }
       saveAdAudios(); renderAdAudios();
       if (bad) showError(`${bad} archivo(s) no eran de audio y se omitieron.`);
@@ -1853,7 +1906,7 @@
         const id = newAdId(), ext = /mp4/.test(blob.type) ? 'm4a' : (/ogg/.test(blob.type) ? 'ogg' : 'webm');
         const saved = await adTx('readwrite', (st) => st.put({ id, blob, name: 'grabacion.' + ext }));
         if (!saved) { showError('No pude guardar la grabación en este navegador (¿modo privado o sin espacio?).'); return; }
-        adAudios.push({ id, name: nm.value.trim() || 'Grabación', on: true, adminOk: false });
+        adAudios.push({ id, name: nm.value.trim() || 'Grabación', on: true, adminOk: false, save: false });
         saveAdAudios(); renderAdAudios(); discard(); setStatus('✅ Grabación añadida a las publicidades.');
       });
     })();
@@ -4569,6 +4622,39 @@ Formato OBLIGATORIO: una línea por intervención, empezando por el nombre y dos
         });
         w.appendChild(b);
       });
+    })();
+
+
+    // ====================== INSTALAR APP (PWA) ======================
+    (function pwaInstall() {
+      const btn = $('installBtn'), box = $('installHelp'), txt = $('installHelpText');
+      if (!btn || !/^https?:$/.test(location.protocol)) return;
+      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (standalone) return;
+      const ua = navigator.userAgent;
+      const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /android/i.test(ua);
+      const isFirefox = /firefox|fxios/i.test(ua) && !isIOS;
+      let deferred = null;
+      const help = () => {
+        if (isIOS) return '<b>Instalar en iPhone / iPad</b><br>1) Abre esta página en <b>Safari</b>.<br>2) Toca el botón <b>Compartir</b> (cuadrado con flecha ⬆️).<br>3) Elige <b>«Añadir a pantalla de inicio»</b> y confirma.';
+        if (isAndroid) return '<b>Instalar en Android</b><br>Abre el menú <b>⋮</b> de Chrome y pulsa <b>«Instalar aplicación»</b> (o «Añadir a pantalla de inicio»).';
+        if (isFirefox) return '<b>Firefox no instala aplicaciones web</b> en el ordenador. Abre esta dirección con <b>Chrome o Edge</b> para instalarla.';
+        return '<b>Instalar en Windows / Linux / Mac</b><br>En Chrome o Edge, pulsa el icono <b>⊕ Instalar</b> al final de la barra de direcciones, o abre el menú <b>⋮ → «Instalar TaraCast»</b>.';
+      };
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+      window.addEventListener('appinstalled', () => { deferred = null; btn.hidden = true; box.hidden = true; setStatus('✅ TaraCast instalada en este dispositivo.'); });
+      btn.addEventListener('click', async () => {
+        if (deferred) {
+          deferred.prompt();
+          try { await deferred.userChoice; } catch (e) {}
+          deferred = null; btn.hidden = true; return;
+        }
+        txt.innerHTML = help(); box.hidden = !box.hidden;
+      });
+      $('installHelpClose').addEventListener('click', () => { box.hidden = true; });
+      // Safari y otros no lanzan el aviso automático: se muestra el botón con instrucciones
+      if (isIOS) btn.hidden = false; else setTimeout(() => { if (!deferred) btn.hidden = false; }, 3500);
     })();
 
     // ====================== GUARDAR Y VOLVER A BIBLIOTECA ======================
